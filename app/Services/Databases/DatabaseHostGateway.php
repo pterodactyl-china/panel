@@ -27,7 +27,7 @@ class DatabaseHostGateway
      */
     public function createDatabase(string $database): bool
     {
-        return $this->run(sprintf('CREATE DATABASE IF NOT EXISTS `%s`', $database));
+        return $this->run(sprintf('CREATE DATABASE IF NOT EXISTS %s', $this->identifier($database)));
     }
 
     /**
@@ -35,15 +35,17 @@ class DatabaseHostGateway
      */
     public function createUser(string $username, string $remote, string $password, ?int $maxConnections): bool
     {
-        $args = [$username, $remote, $password];
-        $command = "CREATE USER `%s`@`%s` IDENTIFIED BY '%s'";
+        $statement = sprintf(
+            'CREATE USER %s IDENTIFIED BY %s',
+            $this->account($username, $remote),
+            DB::connection($this->getConnection())->escape($password),
+        );
 
         if (! empty($maxConnections)) {
-            $args[] = $maxConnections;
-            $command .= ' WITH MAX_USER_CONNECTIONS %s';
+            $statement .= sprintf(' WITH MAX_USER_CONNECTIONS %d', $maxConnections);
         }
 
-        return $this->run(sprintf($command, ...$args));
+        return $this->run($statement);
     }
 
     /**
@@ -52,10 +54,9 @@ class DatabaseHostGateway
     public function assignUserToDatabase(string $database, string $username, string $remote): bool
     {
         return $this->run(sprintf(
-            'GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, REFERENCES, INDEX, LOCK TABLES, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, CREATE TEMPORARY TABLES, CREATE VIEW, SHOW VIEW, EVENT, TRIGGER ON `%s`.* TO `%s`@`%s`',
-            $database,
-            $username,
-            $remote
+            'GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, REFERENCES, INDEX, LOCK TABLES, CREATE ROUTINE, ALTER ROUTINE, EXECUTE, CREATE TEMPORARY TABLES, CREATE VIEW, SHOW VIEW, EVENT, TRIGGER ON %s.* TO %s',
+            $this->identifier($this->grantableDatabaseName($database)),
+            $this->account($username, $remote),
         ));
     }
 
@@ -72,7 +73,7 @@ class DatabaseHostGateway
      */
     public function dropDatabase(string $database): bool
     {
-        return $this->run(sprintf('DROP DATABASE IF EXISTS `%s`', $database));
+        return DB::connection($this->getConnection())->getSchemaBuilder()->dropDatabaseIfExists($database);
     }
 
     /**
@@ -80,7 +81,44 @@ class DatabaseHostGateway
      */
     public function dropUser(string $username, string $remote): bool
     {
-        return $this->run(sprintf('DROP USER IF EXISTS `%s`@`%s`', $username, $remote));
+        return $this->run(sprintf('DROP USER IF EXISTS %s', $this->account($username, $remote)));
+    }
+
+    /**
+     * Return the database name to use in a GRANT statement. "_" and "%" are pattern
+     * characters in a database-level grant unless MySQL has partial_revokes enabled.
+     */
+    private function grantableDatabaseName(string $database): string
+    {
+        return $this->grantsUseWildcards() ? addcslashes($database, '\\_%') : $database;
+    }
+
+    /**
+     * Determine if the host reads wildcards in database-level grants. MariaDB, and MySQL
+     * before 8.0.16, have no partial_revokes and always do.
+     */
+    private function grantsUseWildcards(): bool
+    {
+        $variables = DB::connection($this->getConnection())->select("SHOW GLOBAL VARIABLES LIKE 'partial\\_revokes'");
+
+        return data_get($variables, '0.Value') !== 'ON';
+    }
+
+    /**
+     * Quote an account name, such as `user`@`host`.
+     */
+    private function account(string $username, string $remote): string
+    {
+        return $this->identifier($username).'@'.$this->identifier($remote);
+    }
+
+    /**
+     * Quote a MySQL identifier. The query grammar's wrap() can't be used here because it
+     * splits on dots, and remotes such as 10.0.0.% contain them.
+     */
+    private function identifier(string $value): string
+    {
+        return '`'.str_replace('`', '``', $value).'`';
     }
 
     private function run(string $statement): bool
