@@ -78,9 +78,11 @@ jobs:
             panel.tar.gz
             panel-full.tar.gz
 
-      # Publishes the tagged version to https://cdn.pterodactyl.io/releases/latest.json
-      # through pterodactyl/pterodactyl-cdn, which every panel polls for updates.
-      - name: Update CDN release manifest
+      # 通知版本清单仓库 pterodactyl-china/.github，由它更新
+      # https://api.pterodactyl.top/releases/latest.json（对标官方 cdn.pterodactyl.io）。
+      # 上面创建的是 draft release，清单仓库无法通过 API 读到版本号，只能由这里主动告知。
+      # GITHUB_TOKEN 无法跨仓库使用，需要 CDN_DISPATCH_TOKEN（对 .github 仓库有 Contents: Read and write 的 PAT）。
+      - name: Update release manifest
         if: ${{ !contains(github.ref_name, 'rc') && !contains(github.ref_name, 'beta') && !contains(github.ref_name, 'alpha') }}
         env:
           GH_TOKEN: ${{ secrets.CDN_DISPATCH_TOKEN }}
@@ -88,4 +90,4 @@ jobs:
         run: |
           jq -n --arg version "$VERSION" \
             '{event_type: "release-tagged", client_payload: {component: "panel", version: $version}}' \
-            | gh api repos/pterodactyl/pterodactyl-cdn/dispatches --input -
+            | gh api repos/pterodactyl-china/.github/dispatches --input -
