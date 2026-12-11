@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { accountActivityFacetsQueryOptions, accountActivityLogsQueryOptions } from '@/api/account/activity/queries';
 import type { ActivityLog, ActivityLogFilters } from '@/api/activity';
 import { toActivityFacets, emptyActivityFacets, type ActivityFacets } from '@/api/activityFacets';
@@ -38,8 +39,18 @@ const humanise = (value: string) =>
         )
         .join(' ');
 
-/** `server:power.start` lists as "启动" under "Power". */
-export function eventGroups(events: readonly string[]): ActivityEventGroup[] {
+/** Resolves the panel language's name for a label, or the fallback when it has none. */
+type LabelTranslator = (key: string, fallback: string) => string;
+
+/** A resource or action segment as the panel language names it; `Power`/`Start` without a translation. */
+const label = (translate: LabelTranslator, kind: 'resources' | 'actions', value: string) =>
+    translate(`labels.${kind}.${value}`, humanise(value));
+
+/** `server:power.start` lists as "启动" under "电源". */
+export function eventGroups(
+    events: readonly string[],
+    translate: LabelTranslator = (_key, fallback) => fallback
+): ActivityEventGroup[] {
     const grouped = new Map<string, ActivityFilterOption[]>();
 
     for (const event of events) {
@@ -51,15 +62,15 @@ export function eventGroups(events: readonly string[]): ActivityEventGroup[] {
 
         options.push({
             value: event,
-            label: humanise(action),
-            textLabel: `${humanise(resource)} · ${humanise(action)}`,
+            label: label(translate, 'actions', action),
+            textLabel: `${label(translate, 'resources', resource)} · ${label(translate, 'actions', action)}`,
         });
         grouped.set(resource, options);
     }
 
     return [...grouped.entries()]
         .map(([resource, options]) => ({
-            label: humanise(resource),
+            label: label(translate, 'resources', resource),
             options: options.sort((a, b) => a.label.localeCompare(b.label)),
         }))
         .sort((a, b) => a.label.localeCompare(b.label));
@@ -162,6 +173,7 @@ function useActivityLogModel({ scope }: { readonly scope: ActivityScope }): Acti
     const { go, filter } = useActivityNavigation(scope);
     const { data, error, isFetching, refetch } = logs;
     const pagination = data?.meta.pagination;
+    const { t } = useTranslation('activity');
 
     // Changing a filter returns to the first page.
     const withFilter = (next: { event?: string; user?: string }) => {
@@ -195,7 +207,7 @@ function useActivityLogModel({ scope }: { readonly scope: ActivityScope }): Acti
             : null,
         event: event ?? null,
         user: user ?? null,
-        events: eventGroups(facets.events),
+        events: eventGroups(facets.events, (key, fallback) => t(key, { defaultValue: fallback })),
         users: scope === 'account' ? null : userOptions(facets),
         actions: {
             setEvent: (value) => withFilter({ event: value ?? undefined, user }),

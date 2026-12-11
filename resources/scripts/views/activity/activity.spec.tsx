@@ -194,6 +194,20 @@ describe('activity views from fixtures', () => {
             { label: 'SFTP', options: [{ value: 'server:sftp.write', label: 'Write', textLabel: 'SFTP · Write' }] },
         ]);
     });
+
+    it('names events in the panel language when given a translator', () => {
+        const translated: Record<string, string> = {
+            'labels.resources.api-key': 'API 密钥',
+            'labels.actions.create': '创建',
+        };
+
+        expect(eventGroups(['user:api-key.create'], (key, fallback) => translated[key] ?? fallback)).toEqual([
+            {
+                label: 'API 密钥',
+                options: [{ value: 'user:api-key.create', label: '创建', textLabel: 'API 密钥 · 创建' }],
+            },
+        ]);
+    });
 });
 
 describe('activity.log', () => {
