@@ -28,7 +28,7 @@ type AdminMailSettingsBody = NonNullable<AdminUpdateMailSettingsData['body']>;
 type AdminMailSmtpSettingsBody = NonNullable<AdminMailSettingsBody['smtp']>;
 type AdminAdvancedSettingsBody = AdminUpdateAdvancedSettingsData['body'];
 type UpdateAdminMailSettingsOptions = { successNotification?: boolean };
-type AdminSettingsSection = 'Advanced' | 'General' | 'Mail';
+type AdminSettingsSection = '常规' | '邮件' | '高级';
 
 export interface GeneralSettingsValues {
     name: string;
@@ -135,7 +135,7 @@ export const useUpdateAdminGeneralSettings = () => {
                 userAvatarsEnabled: body.misc?.user_avatars_enabled === 'true',
             }));
             await queryClient.invalidateQueries({ queryKey: adminGetSettingsQueryKey() });
-            const notification = adminSettingsUpdateToast('General');
+            const notification = adminSettingsUpdateToast('常规');
 
             toast.success(notification.title, { description: notification.description });
         },
@@ -158,7 +158,7 @@ export const useUploadAdminLogo = () => {
         ...adminUploadLogoMutation(),
         onSuccess: async ({ logo }) => {
             await setAdminLogo(queryClient, logo ?? null);
-            toast.success('Logo updated');
+            toast.success('Logo 已更新');
         },
         onError: (error) => notifyHttpError(error, '无法上传 Logo'),
     });
@@ -171,7 +171,7 @@ export const useDeleteAdminLogo = () => {
         ...adminDeleteLogoMutation(),
         onSuccess: async () => {
             await setAdminLogo(queryClient, null);
-            toast.success('Logo removed');
+            toast.success('Logo 已移除');
         },
         onError: (error) => notifyHttpError(error, '无法移除 Logo'),
     });
@@ -185,7 +185,7 @@ export const useUpdateAdminMailSettings = ({ successNotification = true }: Updat
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: adminGetSettingsQueryKey() });
             if (successNotification) {
-                const notification = adminSettingsUpdateToast('Mail');
+                const notification = adminSettingsUpdateToast('邮件');
 
                 toast.success(notification.title, { description: notification.description });
             }
@@ -218,7 +218,7 @@ export const useUpdateAdminAdvancedSettings = () => {
                 },
             }));
             await queryClient.invalidateQueries({ queryKey: adminGetSettingsQueryKey() });
-            const notification = adminSettingsUpdateToast('Advanced');
+            const notification = adminSettingsUpdateToast('高级');
 
             toast.success(notification.title, { description: notification.description });
         },
