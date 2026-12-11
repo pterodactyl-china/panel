@@ -196,12 +196,18 @@ describe('activity views from fixtures', () => {
     });
 
     it('names events in the panel language when given a translator', () => {
-        const translated: Record<string, string> = {
-            'labels.resources.api-key': 'API 密钥',
-            'labels.actions.create': '创建',
+        const translate = (key: string, fallback: string) => {
+            switch (key) {
+                case 'labels.resources.api-key':
+                    return 'API 密钥';
+                case 'labels.actions.create':
+                    return '创建';
+                default:
+                    return fallback;
+            }
         };
 
-        expect(eventGroups(['user:api-key.create'], (key, fallback) => translated[key] ?? fallback)).toEqual([
+        expect(eventGroups(['user:api-key.create'], translate)).toEqual([
             {
                 label: 'API 密钥',
                 options: [{ value: 'user:api-key.create', label: '创建', textLabel: 'API 密钥 · 创建' }],
