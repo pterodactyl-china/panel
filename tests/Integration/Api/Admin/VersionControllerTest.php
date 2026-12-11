@@ -13,7 +13,7 @@ test('get version', function () {
     $this->app->instance(SoftwareVersionService::class, new FakeSoftwareVersionService(
         panel: '1.0.0',
         daemon: '1.0.0',
-        discord: 'https://pterodactyl.top/discord',
+        discord: 'https://bbs.pterodactyl.top',
         donations: 'https://afdian.net/a/vlssu',
         isLatestPanel: true,
     ));
@@ -24,7 +24,7 @@ test('get version', function () {
     $response->assertJsonPath('latest', '1.0.0');
     $response->assertJsonPath('is_latest', true);
     $response->assertJsonPath('daemon', '1.0.0');
-    $response->assertJsonPath('discord', 'https://pterodactyl.top/discord');
+    $response->assertJsonPath('discord', 'https://bbs.pterodactyl.top');
     $response->assertJsonPath('donations', 'https://afdian.net/a/vlssu');
 });
 test('non admin forbidden', function () {

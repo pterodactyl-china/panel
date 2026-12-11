@@ -46,7 +46,7 @@ class SoftwareVersionService
      */
     public function getDiscord(): string
     {
-        return $this->versionData()['discord'] ?? 'https://pterodactyl.top/discord';
+        return $this->versionData()['discord'] ?? 'https://bbs.pterodactyl.top';
     }
 
     /**

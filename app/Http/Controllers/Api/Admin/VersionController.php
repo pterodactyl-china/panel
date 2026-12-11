@@ -21,7 +21,7 @@ class VersionController extends AdminApiController
         'latest' => '1.0.0',
         'is_latest' => true,
         'daemon' => '1.0.0',
-        'discord' => 'https://pterodactyl.top/discord',
+        'discord' => 'https://bbs.pterodactyl.top',
         'donations' => 'https://afdian.net/a/vlssu',
     ];
 

@@ -3,6 +3,22 @@ This file is a running track of new features and fixes to each version of the pa
 
 This project follows [Semantic Versioning](http://semver.org) guidelines.
 
+## v2.0.0.0
+
+首个稳定版 2.0 发布。若要将 1.x 面板升级到 2.0，请按 [Upgrading From 1.x](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1) 操作；`p:upgrade` 不会把 1.x 面板升级到 2.0。
+
+扩展 SDK `2.0.0`，为首个稳定版 SDK。在 2.x 系列内，对扩展契约的**新增**属次版本变更，**移除**属主版本变更。
+
+### 修复
+
+- 修复 `p:upgrade --release=v2.0.1` 会去请求并不存在的 `vv2.0.1` 归档的问题，现改为下载 2.0.1。
+
+### 变更
+
+- `p:upgrade` 改为安装最新已发布的 2.x 版本，而不再安装 GitHub 的 latest release，并且只安装 2.x 版本。它会拒绝来自其他主版本的 `--release` 参数，并在进入维护模式之前读取下载归档内的版本号；若归档不是 2.x 版本则停止。
+- `p:upgrade` 在将面板置入维护模式之前完成归档的下载与校验，因此下载失败时面板仍保持在线。
+- `latest` Docker 镜像标签只在最新已发布稳定版发布时移动。发布较旧的版本（例如 2.0 之后的某个 1.x 修复版）不再使它回退。
+
 ## v2.0.0
 The first stable 2.0 release. To move a 1.x Panel to 2.0, follow [Upgrading From 1.x](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1); `p:upgrade` does not upgrade a 1.x Panel to 2.0.
 
