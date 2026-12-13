@@ -5,7 +5,7 @@ This project follows [Semantic Versioning](http://semver.org) guidelines.
 
 ## v2.0.0.0
 
-首个稳定版 2.0 发布。若要将 1.x 面板升级到 2.0，请按 [Upgrading From 1.x](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1) 操作；`p:upgrade` 不会把 1.x 面板升级到 2.0。
+首个稳定版 2.0 发布。若要将 1.x 面板升级到 2.0，请按 [Upgrading From 1.x](https://docs.pterodactyl.top/v2/upgrading/upgrading-from-v1) 操作；`p:upgrade` 不会把 1.x 面板升级到 2.0。
 
 扩展 SDK `2.0.0`，为首个稳定版 SDK。在 2.x 系列内，对扩展契约的**新增**属次版本变更，**移除**属主版本变更。
 
@@ -20,7 +20,7 @@ This project follows [Semantic Versioning](http://semver.org) guidelines.
 - `latest` Docker 镜像标签只在最新已发布稳定版发布时移动。发布较旧的版本（例如 2.0 之后的某个 1.x 修复版）不再使它回退。
 
 ## v2.0.0
-The first stable 2.0 release. To move a 1.x Panel to 2.0, follow [Upgrading From 1.x](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1); `p:upgrade` does not upgrade a 1.x Panel to 2.0.
+The first stable 2.0 release. To move a 1.x Panel to 2.0, follow [Upgrading From 1.x](https://docs.pterodactyl.top/v2/upgrading/upgrading-from-v1); `p:upgrade` does not upgrade a 1.x Panel to 2.0.
 
 Extension SDK `2.0.0`, the first stable SDK. Within 2.x, additions to the extension contract are minor versions and removals major.
 

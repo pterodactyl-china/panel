@@ -126,7 +126,7 @@ class AppSettingsCommand extends Command
             $this->variables['APP_ENVIRONMENT_ONLY'] = $this->confirm('是否启用基于界面的设置编辑器？', true) ? 'false' : 'true';
         }
 
-        $this->output->comment('关于遥测数据与采集的详细信息，请参考 https://pterodactyl.io/docs/v2/panel/additional-configuration#telemetry。');
+        $this->output->comment('关于遥测数据与采集的详细信息，请参考 https://docs.pterodactyl.top/v2/panel/additional-configuration#telemetry。');
         if (($this->option('telemetry')) !== null) {
             $this->variables['PTERODACTYL_TELEMETRY_ENABLED'] = $this->option('telemetry') === 'true' ? 'true' : 'false';
         } else {

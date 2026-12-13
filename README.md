@@ -29,9 +29,9 @@ Pterodactyl® 是一款免费、开源的游戏服务器管理面板，使用 PH
 
 ## 文档
 
-* [面板文档](https://pterodactyl.top/panel/1.0/getting_started.html)
-* [Wings 文档](https://pterodactyl.top/wings/1.0/installing.html)
-* [社区指南](https://pterodactyl.top/community/about.html)
+* [面板文档](https://docs.pterodactyl.top/v2/panel/getting-started)
+* [Wings 文档](https://docs.pterodactyl.top/v2/wings/installing)
+* [社区指南](https://docs.pterodactyl.top/v2/project/community)
 * 或者，[通过 腾讯频道](https://pd.qq.com/s/2schz3it0) 或 [通过 翼龙中国社区](https://bbs.pterodactyl.top) 来获得更多帮助
 
 ## 赞助商

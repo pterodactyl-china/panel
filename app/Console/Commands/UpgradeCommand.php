@@ -39,7 +39,7 @@ class UpgradeCommand extends Command
      */
     private const int MAJOR_VERSION = 2;
 
-    private const string UPGRADE_GUIDE_URL = 'https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1';
+    private const string UPGRADE_GUIDE_URL = 'https://docs.pterodactyl.top/v2/upgrading/upgrading-from-v1';
 
     /**
      * Executes an upgrade command which will run through all of our standard
@@ -161,7 +161,7 @@ class UpgradeCommand extends Command
         }
 
         $this->newLine(2);
-        $this->info('面板已成功升级。请同时更新所有 Wings 实例：https://pterodactyl.io/docs/v2/wings/upgrading');
+        $this->info('面板已成功升级。请同时更新所有 Wings 实例：https://docs.pterodactyl.top/v2/wings/upgrading');
 
         return self::SUCCESS;
     }
