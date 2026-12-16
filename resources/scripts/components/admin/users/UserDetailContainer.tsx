@@ -89,13 +89,13 @@ const IdentityCard = ({
         </div>
         <div className='mt-6 flex flex-wrap'>
             <div className='w-full sm:w-1/2 sm:pr-2'>
-                <form.AppField name='nameFirst' validators={{ onChange: validateFirstName }}>
-                    {(field) => <field.TextField type='text' id='name_first' label='名字' />}
+                <form.AppField name='nameLast' validators={{ onChange: validateLastName }}>
+                    {(field) => <field.TextField type='text' id='name_last' label='姓氏' />}
                 </form.AppField>
             </div>
             <div className='w-full mt-6 sm:w-1/2 sm:mt-0 sm:pl-2'>
-                <form.AppField name='nameLast' validators={{ onChange: validateLastName }}>
-                    {(field) => <field.TextField type='text' id='name_last' label='姓氏' />}
+                <form.AppField name='nameFirst' validators={{ onChange: validateFirstName }}>
+                    {(field) => <field.TextField type='text' id='name_first' label='名字' />}
                 </form.AppField>
             </div>
         </div>
@@ -337,7 +337,7 @@ export function UserDetailLayout() {
                 title={`管理 · 用户 · ${user.attributes.email}`}
                 heading={user.attributes.email}
                 description={
-                    `${user.attributes.first_name ?? ''} ${user.attributes.last_name ?? ''}`.trim() ||
+                    `${user.attributes.last_name ?? ''} ${user.attributes.first_name ?? ''}`.trim() ||
                     user.attributes.username
                 }
             >

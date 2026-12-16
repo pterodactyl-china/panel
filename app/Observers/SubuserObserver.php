@@ -30,7 +30,7 @@ class SubuserObserver
         event(new Created($subuser));
 
         $subuser->user->notify(new AddedToServer([
-            'user' => $subuser->user->name_first ?? $subuser->user->username,
+            'user' => $subuser->user->name ?: $subuser->user->username,
             'name' => $subuser->server->name,
             'uuidShort' => $subuser->server->uuidShort,
         ]));
@@ -52,7 +52,7 @@ class SubuserObserver
         event(new Deleted($subuser));
 
         $subuser->user->notify(new RemovedFromServer([
-            'user' => $subuser->user->name_first ?? $subuser->user->username,
+            'user' => $subuser->user->name ?: $subuser->user->username,
             'name' => $subuser->server->name,
         ]));
     }

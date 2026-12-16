@@ -34,11 +34,11 @@ const AccountFields = ({ form }: Pick<Props, 'form'>) => (
             )}
         </form.AppField>
         <div className='grid grid-cols-1 sm:grid-cols-2 gap-6'>
-            <form.AppField name='nameFirst' validators={{ onChange: validateFirstName }}>
-                {(field) => <field.TextField type='text' id='name_first' label='名字' />}
-            </form.AppField>
             <form.AppField name='nameLast' validators={{ onChange: validateLastName }}>
                 {(field) => <field.TextField type='text' id='name_last' label='姓氏' />}
+            </form.AppField>
+            <form.AppField name='nameFirst' validators={{ onChange: validateFirstName }}>
+                {(field) => <field.TextField type='text' id='name_first' label='名字' />}
             </form.AppField>
         </div>
     </div>

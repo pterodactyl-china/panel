@@ -120,7 +120,7 @@ const OwnerCell = ({ server }: { server: AdminServer }) => {
         return <span className='text-muted-foreground'>不可用</span>;
     }
 
-    const name = [owner.first_name, owner.last_name].filter(Boolean).join(' ') || owner.username;
+    const name = [owner.last_name, owner.first_name].filter(Boolean).join(' ') || owner.username;
 
     return (
         <div className='w-0 min-w-full'>

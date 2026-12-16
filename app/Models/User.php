@@ -234,7 +234,7 @@ class User extends Authenticatable implements Identifiable
     protected function name(): Attribute
     {
         return Attribute::make(
-            get: fn (): string => mb_trim($this->name_first.' '.$this->name_last),
+            get: fn (): string => mb_trim($this->name_last.' '.$this->name_first),
         );
     }
 

@@ -40,7 +40,7 @@ interface OwnerUser {
 const ownerOption = (user: OwnerUser): OwnerOption => ({
     id: user.id,
     email: user.email,
-    name: [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username,
+    name: [user.last_name, user.first_name].filter(Boolean).join(' ') || user.username,
     image: user.image,
 });
 

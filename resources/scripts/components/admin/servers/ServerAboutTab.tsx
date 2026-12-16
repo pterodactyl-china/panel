@@ -52,7 +52,7 @@ const getDefaultAllocation = (
         .find((allocation) => allocation.id === allocationId);
 
 const getOwnerDisplayName = (user: UserRef | undefined): string =>
-    user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : '';
+    user ? [user.last_name, user.first_name].filter(Boolean).join(' ') : '';
 
 const hasConnectionAlias = (allocation: AllocationAttributes | undefined): allocation is AllocationAttributes =>
     !!allocation?.alias && allocation.alias !== allocation.ip;

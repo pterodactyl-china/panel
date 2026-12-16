@@ -97,7 +97,7 @@ describe('ServerDetailsTab', () => {
         await events.clear(screen.getByLabelText('Search owners'));
 
         expect(screen.getByTestId('user')).toHaveValue('3');
-        expect(screen.getByRole('option', { name: 'carol Example (carol@example.com)' })).toBeInTheDocument();
-        expect(screen.getByRole('option', { name: 'bob Example (bob@example.com)' })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'Example carol (carol@example.com)' })).toBeInTheDocument();
+        expect(screen.getByRole('option', { name: 'Example bob (bob@example.com)' })).toBeInTheDocument();
     });
 });

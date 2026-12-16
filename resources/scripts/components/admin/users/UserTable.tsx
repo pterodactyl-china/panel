@@ -82,7 +82,7 @@ function DeleteUserDialog({ user, open, onClose }: UserDialogProps) {
 
 const UserIdentityCell = ({ user }: { user: AdminUser }) => {
     const { attributes } = user;
-    const name = [attributes.first_name, attributes.last_name].filter(Boolean).join(' ') || attributes.username;
+    const name = [attributes.last_name, attributes.first_name].filter(Boolean).join(' ') || attributes.username;
 
     return (
         <div className='flex w-0 min-w-full items-center gap-3'>
