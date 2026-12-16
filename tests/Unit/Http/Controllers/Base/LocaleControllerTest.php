@@ -11,6 +11,32 @@ test('returns nested translations with frontend placeholders', function () {
     $this->getJson('/locales/locale.json?locale=en&namespace=auth')->assertOk()->assertJsonPath('en.auth.throttle', 'Too many login attempts. Please try again in {{seconds}} seconds.')->assertJsonPath('en.auth.forgot_password.label', 'Forgot Password?');
 });
 
+test('supports multi-load requests with space-separated locales and namespaces', function (): void {
+    $this->getJson('/locales/locale.json?locale=zh+en&namespace=auth')
+        ->assertOk()
+        ->assertJsonStructure(['zh' => ['auth'], 'en' => ['auth']])
+        ->assertJsonPath('en.auth.forgot_password.label', 'Forgot Password?');
+
+    $this->getJson('/locales/locale.json?locale=en&namespace=auth+strings')
+        ->assertOk()
+        ->assertJsonStructure(['en' => ['auth', 'strings']]);
+});
+
+test('multi-load requests with an unrevisioned extension namespace must revalidate', function (): void {
+    $directory = sys_get_temp_dir().'/ptero-locale-'.uniqid();
+    \Illuminate\Support\Facades\File::ensureDirectoryExists($directory.'/en');
+    \Illuminate\Support\Facades\File::put($directory.'/en/messages.php', '<?php return ["welcome" => "Welcome"];');
+    $this->app->make(\Illuminate\Translation\Translator::class)->addNamespace('ext-probe', $directory);
+    try {
+        $response = $this->getJson('/locales/locale.json?locale=en&namespace=ext-probe%3A%3Amessages+auth')->assertOk();
+        expect($response->headers->get('Cache-Control'))->toContain('no-cache')->not->toContain('max-age');
+        $response->assertJsonPath('en.ext-probe::messages.welcome', 'Welcome')
+            ->assertJsonPath('en.auth.forgot_password.label', 'Forgot Password?');
+    } finally {
+        \Illuminate\Support\Facades\File::deleteDirectory($directory);
+    }
+});
+
 test('serves namespaced extension translations and rejects path traversal', function (): void {
     $directory = sys_get_temp_dir().'/ptero-locale-'.uniqid();
     \Illuminate\Support\Facades\File::ensureDirectoryExists($directory.'/en');
@@ -29,10 +55,16 @@ test('locale rules reject values with a trailing newline', function (array $quer
     $rules = (new \Pterodactyl\Http\Requests\Base\LocaleRequest)->rules();
 
     expect(\Illuminate\Support\Facades\Validator::make(['locale' => 'en', 'namespace' => 'ext-probe::messages', 'revision' => str_repeat('a', 32)], $rules)->passes())->toBeTrue();
+    expect(\Illuminate\Support\Facades\Validator::make(['locale' => 'zh en', 'namespace' => 'ext-probe::messages auth'], $rules)->passes())->toBeTrue();
     expect(\Illuminate\Support\Facades\Validator::make(['locale' => 'en', 'namespace' => 'auth', ...$query], $rules)->passes())->toBeFalse();
 })->with([
     'locale' => [['locale' => "en\n"]],
+    'multiple locales with double space' => [['locale' => 'zh  en']],
+    'multiple locales with trailing space' => [['locale' => 'zh en ']],
+    'multiple locales with uppercase' => [['locale' => 'zh EN']],
     'extension namespace' => [['namespace' => "ext-probe::messages\n"]],
+    'multiple namespaces with double space' => [['namespace' => 'auth  strings']],
+    'multiple namespaces with trailing space' => [['namespace' => 'auth strings ']],
     'revision' => [['revision' => str_repeat('a', 32)."\n"]],
 ]);
 

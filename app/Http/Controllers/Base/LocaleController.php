@@ -25,13 +25,22 @@ class LocaleController extends Controller
      */
     public function __invoke(LocaleRequest $request): JsonResponse
     {
-        $locale = $request->string('locale')->toString();
-        $namespace = $request->string('namespace')->toString();
-        $segments = explode('::', $namespace, 2);
-        $translations = count($segments) === 2
-            ? $this->loader->load($locale, $segments[1], $segments[0])
-            : $this->loader->load($locale, $namespace);
-        $response[$locale][$namespace] = $this->i18n($translations);
+        $locales = explode(' ', $request->string('locale')->toString());
+        $namespaces = explode(' ', $request->string('namespace')->toString());
+        $response = [];
+        $hasExtension = false;
+
+        foreach ($locales as $locale) {
+            foreach ($namespaces as $namespace) {
+                $segments = explode('::', $namespace, 2);
+                $isExtension = count($segments) === 2;
+                $hasExtension = $hasExtension || $isExtension;
+                $translations = $isExtension
+                    ? $this->loader->load($locale, $segments[1], $segments[0])
+                    : $this->loader->load($locale, $namespace);
+                $response[$locale][$namespace] = $this->i18n($translations);
+            }
+        }
 
         $json = new JsonResponse($response, 200, [
             // Core translations only change with a panel build, and the frontend puts the
@@ -41,7 +50,7 @@ class LocaleController extends Controller
             // An extension's translations change whenever it is installed or upgraded, so
             // the frontend adds their revision to the URL and they are cached the same way.
             // Without it the URL would stay the same, and the browser has to revalidate.
-            'Cache-Control' => count($segments) === 2 && ! $request->has('revision')
+            'Cache-Control' => $hasExtension && ! $request->has('revision')
                 ? 'no-cache'
                 : 'public, max-age=3600, stale-while-revalidate=86400',
         ]);
