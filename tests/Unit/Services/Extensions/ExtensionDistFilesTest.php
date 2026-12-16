@@ -39,29 +39,29 @@ it('lists every build file, including folders Finder would skip', function () {
 it('rejects anything that is not a static browser asset', function (string $file, string $reported, string $problem) {
     put($this->directory, 'dist/'.$file, '<?php echo 1;');
 
-    expect(fn () => ExtensionDistFiles::list($this->directory.'/dist'))->toThrow(InvalidExtensionException::class, "dist/{$reported}, which is {$problem}");
+    expect(fn () => ExtensionDistFiles::list($this->directory.'/dist'))->toThrow(InvalidExtensionException::class, "dist/{$reported} 是{$problem}");
 })->with([
-    'php in a VCS-named folder' => ['CVS/x.php', 'CVS/x.php', 'not a browser asset'],
-    'php in a dot folder' => ['.git/y.php', '.git', 'a dotfile'],
-    'apache override' => ['.htaccess', '.htaccess', 'a dotfile'],
-    'php-fpm override' => ['assets/.user.ini', 'assets/.user.ini', 'a dotfile'],
-    'upper-case php' => ['assets/X.PHP', 'assets/X.PHP', 'not a browser asset'],
-    'phtml' => ['x.phtml', 'x.phtml', 'not a browser asset'],
-    'html document' => ['index.html', 'index.html', 'not a browser asset'],
+    'php in a VCS-named folder' => ['CVS/x.php', 'CVS/x.php', '非浏览器静态资源'],
+    'php in a dot folder' => ['.git/y.php', '.git', '隐藏文件'],
+    'apache override' => ['.htaccess', '.htaccess', '隐藏文件'],
+    'php-fpm override' => ['assets/.user.ini', 'assets/.user.ini', '隐藏文件'],
+    'upper-case php' => ['assets/X.PHP', 'assets/X.PHP', '非浏览器静态资源'],
+    'phtml' => ['x.phtml', 'x.phtml', '非浏览器静态资源'],
+    'html document' => ['index.html', 'index.html', '非浏览器静态资源'],
 ]);
 
 it('rejects symbolic links', function () {
     symlink($this->directory.'/extension.json', $this->directory.'/dist/manifest.json');
 
-    expect(fn () => ExtensionDistFiles::list($this->directory.'/dist'))->toThrow(InvalidExtensionException::class, 'dist/manifest.json, which is a symbolic link');
+    expect(fn () => ExtensionDistFiles::list($this->directory.'/dist'))->toThrow(InvalidExtensionException::class, 'dist/manifest.json 是符号链接');
 });
 
 it('rejects a linked directory, naming it as the caller does', function () {
     File::ensureDirectoryExists($this->directory.'/theme');
     symlink($this->directory.'/dist', $this->directory.'/theme/assets');
 
-    expect(fn () => ExtensionDistFiles::list($this->directory.'/theme/assets', 'assets'))->toThrow(InvalidExtensionException::class, 'ships assets, which is a symbolic link; assets may only contain browser assets.')
-        ->and(fn () => ExtensionDistFiles::list($this->directory.'/theme/assets/', 'assets'))->toThrow(InvalidExtensionException::class, 'ships assets, which is a symbolic link');
+    expect(fn () => ExtensionDistFiles::list($this->directory.'/theme/assets', 'assets'))->toThrow(InvalidExtensionException::class, 'assets 是符号链接；assets 只能包含浏览器静态资源。')
+        ->and(fn () => ExtensionDistFiles::list($this->directory.'/theme/assets/', 'assets'))->toThrow(InvalidExtensionException::class, 'assets 是符号链接');
 });
 
 it('refuses to publish a build with a server-side file and publishes exactly the checked files', function () {
@@ -70,7 +70,7 @@ it('refuses to publish a build with a server-side file and publishes exactly the
 
     put($this->directory, 'dist/CVS/x.php', '<?php echo 1;');
     $manifest = (new ExtensionManifestValidator)->fromDirectory($this->directory);
-    expect($publisher->unusableBuildReason($manifest))->toBe('Extension "probe" ships dist/CVS/x.php, which is not a browser asset; dist may only contain browser assets.')
+    expect($publisher->unusableBuildReason($manifest))->toBe('扩展 "probe" 的 dist/CVS/x.php 是非浏览器静态资源；dist 只能包含浏览器静态资源。')
         ->and(fn () => $publisher->stage($manifest))->toThrow(InvalidExtensionException::class)
         ->and($this->directory.'/public')->not->toBeDirectory();
 

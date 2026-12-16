@@ -197,7 +197,7 @@ class ThemeController extends AdminApiController
         }
 
         $theme = $themes->installed()->get($id);
-        abort_if($theme === null, Response::HTTP_NOT_FOUND, "Theme \"{$id}\" is not installed.");
+        abort_if($theme === null, Response::HTTP_NOT_FOUND, "主题 \"{$id}\" 尚未安装。");
 
         return $theme;
     }

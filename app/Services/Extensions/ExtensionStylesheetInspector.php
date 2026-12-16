@@ -41,16 +41,16 @@ final class ExtensionStylesheetInspector
 
             $listed = implode(', ', array_slice($found, 0, self::REPORTED)).(count($found) > self::REPORTED ? ', ...' : '');
             $what = match (true) {
-                $foreign['utilities'] === [] => 'Tailwind theme variables',
-                $foreign['theme'] === [] => 'Tailwind utilities',
-                default => 'Tailwind utilities and theme variables',
+                $foreign['utilities'] === [] => 'Tailwind 主题变量',
+                $foreign['theme'] === [] => 'Tailwind 工具类',
+                default => 'Tailwind 工具类与主题变量',
             };
             $prefix = $manifest->uiPrefix ?? ExtensionManifest::defaultUiPrefix($manifest->id);
             $problem = $manifest->uiPrefix === null
-                ? "but declares no Tailwind prefix - add \"prefix\": \"{$prefix}\" to \"ui\" in ".ExtensionManifest::FILENAME.', build'
-                : "without its \"{$prefix}\" prefix, which override the panel's or another extension's styles - build";
+                ? "但未声明 Tailwind 前缀——请在 extension.json 的 \"ui\" 中添加 \"prefix\": \"{$prefix}\"，使用 `prefix({$prefix})` 构建 Tailwind，将类名写作 `{$prefix}:flex`（见 SDK README 的 \"Styling\" 一节），然后重新构建。"
+                : "缺少 \"{$prefix}\" 前缀，可能覆盖面板或其他扩展的样式——请使用 `prefix({$prefix})` 构建 Tailwind，将类名写作 `{$prefix}:flex`（见 SDK README 的 \"Styling\" 一节），然后重新构建。";
 
-            return "Extension \"{$manifest->id}\" ships {$what} in dist/{$relative} ({$listed}) {$problem} Tailwind with `prefix({$prefix})`, write its classes as `{$prefix}:flex` (see the SDK README, \"Styling\") and rebuild.";
+            return "扩展 \"{$manifest->id}\" 在 dist/{$relative} 中包含了{$what}（{$listed}），{$problem}";
         }
 
         return null;

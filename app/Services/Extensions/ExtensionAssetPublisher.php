@@ -56,8 +56,8 @@ class ExtensionAssetPublisher
         }
 
         return match (true) {
-            $this->iconPath($manifest) === null => sprintf('Icon "%s" is missing, outside the package or larger than %d KB.', $file, self::ICON_MAX_KILOBYTES),
-            $this->icon($manifest) === null => sprintf('Icon "%s" is not a readable PNG, JPEG or WebP image of at most %d px per side.', $file, self::ICON_MAX_DIMENSION),
+            $this->iconPath($manifest) === null => sprintf('图标 "%s" 缺失、位于安装包之外或超过 %d KB。', $file, self::ICON_MAX_KILOBYTES),
+            $this->icon($manifest) === null => sprintf('图标 "%s" 不是可读的 PNG、JPEG 或 WebP 图片，或每边超过 %d px。', $file, self::ICON_MAX_DIMENSION),
             default => null,
         };
     }
@@ -179,12 +179,12 @@ class ExtensionAssetPublisher
     public function missingBuildReason(ExtensionManifest $manifest): ?string
     {
         if ($manifest->hasUi() && ! is_file($manifest->path($manifest->uiEntry ?? ExtensionManifest::UI_ENTRY))) {
-            return "Extension \"{$manifest->id}\" declares ui.entry \"{$manifest->uiEntry}\" but the built file is missing - build the extension before installing.";
+            return "扩展 \"{$manifest->id}\" 声明了 ui.entry \"{$manifest->uiEntry}\"，但构建文件不存在——请在安装前构建扩展。";
         }
 
         $stylesheet = $manifest->theme?->stylesheet;
         if ($stylesheet !== null && ! is_file($manifest->path(...explode('/', $stylesheet)))) {
-            return "Theme \"{$manifest->id}\" declares theme.stylesheet \"{$stylesheet}\" but the built file is missing - build the theme before installing.";
+            return "主题 \"{$manifest->id}\" 声明了 theme.stylesheet \"{$stylesheet}\"，但构建文件不存在——请在安装前构建主题。";
         }
 
         return null;
@@ -262,7 +262,7 @@ class ExtensionAssetPublisher
         try {
             ExtensionDistFiles::list($manifest->path('dist'));
         } catch (InvalidExtensionException $invalidExtensionException) {
-            return "Extension \"{$manifest->id}\" {$invalidExtensionException->getMessage()}";
+            return "扩展 \"{$manifest->id}\" 的 {$invalidExtensionException->getMessage()}";
         }
 
         return null;

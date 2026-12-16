@@ -161,7 +161,7 @@ class ExtensionController extends AdminApiController
     {
         $definition = $settingsRegistry->get($extension);
         if (! $definition instanceof ExtensionSettingsDefinition) {
-            abort_if($extensions->discovered()->get($extension) === null, Response::HTTP_NOT_FOUND, "Extension \"{$extension}\" is not installed.");
+            abort_if($extensions->discovered()->get($extension) === null, Response::HTTP_NOT_FOUND, "扩展 \"{$extension}\" 尚未安装。");
 
             return new JsonResponse(['data' => ['registered' => false, 'schema' => []]]);
         }
@@ -189,7 +189,7 @@ class ExtensionController extends AdminApiController
     {
         $definition = $settingsRegistry->get($extension);
         abort_if(! $definition instanceof ExtensionSettingsDefinition, Response::HTTP_NOT_FOUND, "Extension \"{$extension}\" has not registered settings (it may be disabled).");
-        abort_unless($definition->fileField($input) instanceof ExtensionSettingDefinition, Response::HTTP_NOT_FOUND, "Setting \"{$input}\" is not a file setting.");
+        abort_unless($definition->fileField($input) instanceof ExtensionSettingDefinition, Response::HTTP_NOT_FOUND, "设置 \"{$input}\" 不是文件设置项。");
 
         return new JsonResponse(['data' => ['registered' => true, 'schema' => $files->replace($definition, $input, $request->upload())]]);
     }
@@ -200,7 +200,7 @@ class ExtensionController extends AdminApiController
     {
         $definition = $settingsRegistry->get($extension);
         abort_if(! $definition instanceof ExtensionSettingsDefinition, Response::HTTP_NOT_FOUND, "Extension \"{$extension}\" has not registered settings (it may be disabled).");
-        abort_unless($definition->fileField($input) instanceof ExtensionSettingDefinition, Response::HTTP_NOT_FOUND, "Setting \"{$input}\" is not a file setting.");
+        abort_unless($definition->fileField($input) instanceof ExtensionSettingDefinition, Response::HTTP_NOT_FOUND, "设置 \"{$input}\" 不是文件设置项。");
 
         return new JsonResponse(['data' => ['registered' => true, 'schema' => $files->replace($definition, $input, null)]]);
     }
@@ -288,7 +288,7 @@ class ExtensionController extends AdminApiController
         $extensions->flushDiscovery();
 
         $manifest = $extensions->discovered()->get($identifier);
-        abort_if($manifest === null, Response::HTTP_NOT_FOUND, "Extension \"{$identifier}\" is not installed.");
+        abort_if($manifest === null, Response::HTTP_NOT_FOUND, "扩展 \"{$identifier}\" 尚未安装。");
 
         return $this->serializeManifest($manifest, $extensions->records()->get($identifier), $assets);
     }

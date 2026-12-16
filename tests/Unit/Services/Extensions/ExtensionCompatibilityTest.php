@@ -49,8 +49,8 @@ test('isolates invalid dependencies while preserving independent extensions', fu
 
     expect($result['manifests']->keys()->all())->toBe(['healthy']);
     expect($result['errors'])->toHaveKeys(['future', 'dependent', 'missing', 'wrong-sdk', 'wrong-php', 'wrong-version', 'cycle-a', 'cycle-b']);
-    expect($result['errors']['dependent'])->toContain('unavailable extension "future"');
-    expect($result['errors']['cycle-a'])->toContain('circular');
+    expect($result['errors']['dependent'])->toContain('依赖的扩展 "future" 不可用');
+    expect($result['errors']['cycle-a'])->toContain('循环依赖');
 });
 
 test('rejects upgrades and disabling that would break an enabled dependent', function (): void {
@@ -75,7 +75,7 @@ test('an extension that is already failing does not stop another from being enab
     $compatibility->assertCompatible(manifest('healthy'), $enabled);
 
     expect(fn () => $compatibility->assertCompatible(manifest('dependent', ['extensions' => ['future' => '*']]), $enabled))
-        ->toThrow(InvalidExtensionException::class, 'Extension "dependent" requires unavailable extension "future".');
+        ->toThrow(InvalidExtensionException::class, '扩展 "dependent" 依赖的扩展 "future" 不可用。');
 });
 
 /** @param list<string> $views */
@@ -112,11 +112,11 @@ test('a theme needs the theme it extends enabled, and a chain cannot loop', func
     $result = $compatibility->resolve($enabled);
 
     expect($result['manifests']->keys()->all())->toBe(['base', 'child', 'plain']);
-    expect($result['errors']['orphan'])->toBe('Theme "orphan" extends "gone", which is not an enabled theme.');
-    expect($result['errors']['impostor'])->toBe('Theme "impostor" extends "plain", which is not an enabled theme.');
-    expect($result['errors']['loop-a'])->toContain('circular');
+    expect($result['errors']['orphan'])->toBe('主题 "orphan" 继承的 "gone" 不是已启用的主题。');
+    expect($result['errors']['impostor'])->toBe('主题 "impostor" 继承的 "plain" 不是已启用的主题。');
+    expect($result['errors']['loop-a'])->toContain('循环依赖');
     expect(fn () => $compatibility->assertCanDisable('base', $enabled))->toThrow(InvalidExtensionException::class, '请先禁用依赖它的扩展 "child"，再操作 "base"。');
-    expect(fn () => $compatibility->assertCompatible(themed('next', 'gone'), $enabled))->toThrow(InvalidExtensionException::class, 'extends "gone"');
+    expect(fn () => $compatibility->assertCompatible(themed('next', 'gone'), $enabled))->toThrow(InvalidExtensionException::class, '继承的 "gone"');
 });
 
 /** @param list<string> $prefixes */
@@ -135,9 +135,9 @@ test('rejects root path prefixes another enabled extension already claims', func
     $result = $compatibility->resolve($enabled);
 
     expect($result['manifests']->keys()->all())->toBe(['healthy']);
-    expect($result['errors']['first'])->toContain('root path "/go"', 'second');
-    expect($result['errors']['second'])->toContain('root path "/go"', 'first');
-    expect(fn () => $compatibility->assertCompatible(rooted('third', ['status']), collect(['healthy' => $enabled['healthy']])))->toThrow(InvalidExtensionException::class, 'root path "/status"');
+    expect($result['errors']['first'])->toContain('无法声明根路径 "/go"', 'second');
+    expect($result['errors']['second'])->toContain('无法声明根路径 "/go"', 'first');
+    expect(fn () => $compatibility->assertCompatible(rooted('third', ['status']), collect(['healthy' => $enabled['healthy']])))->toThrow(InvalidExtensionException::class, '无法声明根路径 "/status"');
     $compatibility->assertCompatible(rooted('healthy', ['status', 'uptime']), collect(['healthy' => $enabled['healthy']]));
     $compatibility->assertCompatible(rooted('third', ['status']), collect());
 });
@@ -159,12 +159,12 @@ test('rejects autoload namespaces that overlap another enabled extension in eith
     $result = $compatibility->resolve($enabled);
 
     expect($result['manifests']->keys()->all())->toBe(['healthy', 'plain']);
-    expect($result['errors']['billing'])->toBe('Extension "billing" cannot autoload "Acme\\Billing\\": enabled extension "invoices" autoloads "Acme\\Billing\\Invoices\\".');
-    expect($result['errors']['invoices'])->toBe('Extension "invoices" cannot autoload "Acme\\Billing\\Invoices\\": enabled extension "billing" autoloads "Acme\\Billing\\".');
+    expect($result['errors']['billing'])->toBe('扩展 "billing" 无法自动加载 "Acme\\Billing\\"：已启用的扩展 "invoices" 自动加载了 "Acme\\Billing\\Invoices\\"。');
+    expect($result['errors']['invoices'])->toBe('扩展 "invoices" 无法自动加载 "Acme\\Billing\\Invoices\\"：已启用的扩展 "billing" 自动加载了 "Acme\\Billing\\"。');
 
     $healthy = collect(['healthy' => $enabled['healthy']]);
-    expect(fn () => $compatibility->assertCompatible(autoloaded('takeover', ['acme\\status\\' => 'src']), $healthy))->toThrow(InvalidExtensionException::class, 'enabled extension "healthy" autoloads "Acme\\Status\\"');
-    expect(fn () => $compatibility->assertCompatible(autoloaded('parent', ['Acme\\' => 'src']), $healthy))->toThrow(InvalidExtensionException::class, 'cannot autoload "Acme\\"');
+    expect(fn () => $compatibility->assertCompatible(autoloaded('takeover', ['acme\\status\\' => 'src']), $healthy))->toThrow(InvalidExtensionException::class, '已启用的扩展 "healthy" 自动加载了 "Acme\\Status\\"');
+    expect(fn () => $compatibility->assertCompatible(autoloaded('parent', ['Acme\\' => 'src']), $healthy))->toThrow(InvalidExtensionException::class, '无法自动加载 "Acme\\"');
     // An upgrade keeps its own namespaces, a sibling namespace is free, and so is one whose owner is disabled.
     $compatibility->assertCompatible(autoloaded('healthy', ['Acme\\Status\\' => 'src', 'Acme\\Status\\Extra\\' => 'extra']), $healthy);
     $compatibility->assertCompatible(autoloaded('sibling', ['Acme\\StatusPage\\' => 'src']), $healthy);
@@ -186,8 +186,8 @@ test('rejects a bundled vendor autoloader whose Composer suffix the panel or an 
         $first = $bundle('first', 'Shared');
         $enabled = collect(['first' => $first]);
 
-        expect(fn () => $compatibility->assertCompatible($bundle('second', 'Shared'), $enabled))->toThrow(InvalidExtensionException::class, '扩展 "second" 无法加载其 vendor/autoload.php：enabled extension "first" 使用了相同的 Composer 自动加载器（ComposerAutoloaderInitShared）。');
-        expect(fn () => $compatibility->assertCompatible($bundle('copy', $panel[1]), collect()))->toThrow(InvalidExtensionException::class, 'the panel 使用了相同的 Composer 自动加载器');
+        expect(fn () => $compatibility->assertCompatible($bundle('second', 'Shared'), $enabled))->toThrow(InvalidExtensionException::class, '扩展 "second" 无法加载其 vendor/autoload.php：扩展 "first"使用了相同的 Composer 自动加载器（ComposerAutoloaderInitShared）。');
+        expect(fn () => $compatibility->assertCompatible($bundle('copy', $panel[1]), collect()))->toThrow(InvalidExtensionException::class, '面板使用了相同的 Composer 自动加载器');
         // An upgrade keeps its own suffix, and a distinct suffix loads beside it.
         $compatibility->assertCompatible($first, $enabled);
         $compatibility->assertCompatible($bundle('third', 'Distinct'), $enabled);
@@ -213,8 +213,8 @@ test('rejects a migration named like one the panel or another installed extensio
         $ledger = $package('ledger', '2026_01_01_000000_create_ledger_entries_table');
         $installed = collect(['ledger' => $ledger]);
 
-        expect(fn () => $compatibility->assertMigrationsAreUnique($package('copy', $core), $installed))->toThrow(InvalidExtensionException::class, "扩展 \"copy\" 无法执行迁移 \"{$core}\"：the panel 存在同名迁移");
-        expect(fn () => $compatibility->assertMigrationsAreUnique($package('rival', '2026_01_01_000000_create_ledger_entries_table'), $installed))->toThrow(InvalidExtensionException::class, 'extension "ledger" 存在同名迁移');
+        expect(fn () => $compatibility->assertMigrationsAreUnique($package('copy', $core), $installed))->toThrow(InvalidExtensionException::class, "扩展 \"copy\" 无法执行迁移 \"{$core}\"：面板与已有迁移同名");
+        expect(fn () => $compatibility->assertMigrationsAreUnique($package('rival', '2026_01_01_000000_create_ledger_entries_table'), $installed))->toThrow(InvalidExtensionException::class, '扩展 "ledger"与已有迁移同名');
         // An upgrade keeps its own migrations, and distinct names never clash.
         $compatibility->assertMigrationsAreUnique($ledger, $installed);
         $compatibility->assertMigrationsAreUnique($package('audit', '2026_01_01_000000_create_audit_ledger_entries_table'), $installed);
@@ -240,9 +240,9 @@ test('rejects a tailwind prefix another enabled extension already uses', functio
     $result = $compatibility->resolve($enabled);
 
     expect($result['manifests']->keys()->all())->toBe(['healthy', 'plain', 'bare']);
-    expect($result['errors']['first'])->toBe('Extension "first" cannot use Tailwind prefix "shared": enabled extension "second" also declares it.');
-    expect($result['errors']['second'])->toBe('Extension "second" cannot use Tailwind prefix "shared": enabled extension "first" also declares it.');
-    expect(fn () => $compatibility->assertCompatible(styled('third', 'hl'), collect(['healthy' => $enabled['healthy']])))->toThrow(InvalidExtensionException::class, 'Extension "third" cannot use Tailwind prefix "hl": enabled extension "healthy" also declares it.');
+    expect($result['errors']['first'])->toBe('扩展 "first" 无法使用 Tailwind 前缀 "shared"：已启用的扩展 "second" 也声明了该前缀。');
+    expect($result['errors']['second'])->toBe('扩展 "second" 无法使用 Tailwind 前缀 "shared"：已启用的扩展 "first" 也声明了该前缀。');
+    expect(fn () => $compatibility->assertCompatible(styled('third', 'hl'), collect(['healthy' => $enabled['healthy']])))->toThrow(InvalidExtensionException::class, '扩展 "third" 无法使用 Tailwind 前缀 "hl"：已启用的扩展 "healthy" 也声明了该前缀。');
     // An upgrade keeps its own prefix, and a prefix is free again once its owner is disabled.
     $compatibility->assertCompatible(styled('healthy', 'hl'), collect(['healthy' => $enabled['healthy']]));
     $compatibility->assertCompatible(styled('third', 'hl'), collect());

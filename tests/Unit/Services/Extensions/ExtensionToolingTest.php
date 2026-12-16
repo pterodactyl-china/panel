@@ -55,23 +55,23 @@ test('doctor and pack reject a stylesheet that is not built with the declared ta
 
     File::put($this->directory.'/dist/index.css', '@layer theme{:root,:host{--spacing:.25rem}}@layer utilities{.flex{display:flex}}');
     $this->artisan('p:extension:doctor', ['path' => $this->directory])
-        ->expectsOutputToContain('ships Tailwind utilities and theme variables in dist/index.css (.flex, --spacing) without its "pb" prefix')
+        ->expectsOutputToContain('在 dist/index.css 中包含了Tailwind 工具类与主题变量（.flex, --spacing），缺少 "pb" 前缀')
         ->assertFailed();
     $this->artisan('p:extension:pack', ['path' => $this->directory, '--output' => $archive, '--force' => true])
-        ->expectsOutputToContain('build Tailwind with `prefix(pb)`')
+        ->expectsOutputToContain('`prefix(pb)`')
         ->assertFailed();
 
     // The prefix every extension shared before each declared its own is as foreign as none.
     File::put($this->directory.'/dist/index.css', '@layer utilities{.ext\:flex{display:flex}}');
     $this->artisan('p:extension:doctor', ['path' => $this->directory])
-        ->expectsOutputToContain('ships Tailwind utilities in dist/index.css (.ext\:flex) without its "pb" prefix')
+        ->expectsOutputToContain('在 dist/index.css 中包含了Tailwind 工具类（.ext\:flex），缺少 "pb" 前缀')
         ->assertFailed();
 
     unset($manifest['ui']['prefix']);
     File::put($this->directory.'/extension.json', json_encode($manifest, JSON_THROW_ON_ERROR));
     File::put($this->directory.'/dist/index.css', '@layer utilities{.pb\:flex{display:flex}}');
     $this->artisan('p:extension:doctor', ['path' => $this->directory])
-        ->expectsOutputToContain('declares no Tailwind prefix - add "prefix": "probe" to "ui" in extension.json')
+        ->expectsOutputToContain('但未声明 Tailwind 前缀——请在 extension.json 的 "ui" 中添加 "prefix": "probe"')
         ->assertFailed();
 });
 
@@ -144,8 +144,8 @@ test('doctor warns about an image icon it cannot serve without failing the packa
         ->expectsOutputToContain($message)
         ->assertSuccessful();
 })->with([
-    'missing' => [null, 'Icon "icon.png" is missing'],
-    'not an image' => ['<?php echo 1;', 'Icon "icon.png" is not a readable PNG, JPEG or WebP image'],
+    'missing' => [null, '图标 "icon.png" 缺失'],
+    'not an image' => ['<?php echo 1;', '图标 "icon.png" 不是可读的 PNG、JPEG 或 WebP 图片'],
 ]);
 
 test('doctor accepts a readable image icon', function (): void {
@@ -153,7 +153,7 @@ test('doctor accepts a readable image icon', function (): void {
     File::put($this->directory.'/icon.png', toolingPng());
 
     $this->artisan('p:extension:doctor', ['path' => $this->directory])
-        ->doesntExpectOutputToContain('Icon "icon.png"')
+        ->doesntExpectOutputToContain('图标 "icon.png"')
         ->assertSuccessful();
 });
 

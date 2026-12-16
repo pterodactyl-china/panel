@@ -96,7 +96,7 @@ test('a child theme needs its parent enabled, and the chain resolves parent firs
     $installer->install(themePackage('base'));
     $installer->install(themePackage('child', ['extends' => 'base', 'schemes' => ['light']], ['theme.json' => '{"parents":["base"]}']));
 
-    expect(fn () => app(SetsExtensionEnabled::class)->setEnabled('child', true))->toThrow(InvalidExtensionException::class, 'Theme "child" extends "base", which is not an enabled theme.');
+    expect(fn () => app(SetsExtensionEnabled::class)->setEnabled('child', true))->toThrow(InvalidExtensionException::class, '主题 "child" 继承的 "base" 不是已启用的主题。');
 
     app(SetsExtensionEnabled::class)->setEnabled('base', true);
     app(SetsExtensionEnabled::class)->setEnabled('child', true);

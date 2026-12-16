@@ -342,7 +342,7 @@ test('a replacement without its build preserves the installed package and asset 
     File::put($source.'/extension.json', json_encode(['id' => 'eventful', 'name' => 'Eventful', 'version' => '2.0.0', 'ui' => ['entry' => 'dist/client.js']], JSON_THROW_ON_ERROR));
     File::deleteDirectory($source.'/dist');
 
-    expect(fn () => $installer->install($source, replace: true))->toThrow(InvalidExtensionException::class, 'built file is missing');
+    expect(fn () => $installer->install($source, replace: true))->toThrow(InvalidExtensionException::class, '构建文件不存在');
     expect(File::get($this->installDirectory.'/eventful/dist/client.js'))->toContain('version = 1');
     expect($assets->entryUrl($original))->toBe($url);
     expect($assets->publishedPath('eventful').'/'.$version.'/chunks/lazy.js')->toBeFile();
@@ -369,16 +369,16 @@ test('a build without its declared tailwind prefix is neither installed nor enab
     $source = writeStyled('eventful', 'ev', 'ev', '2.0.0');
     File::put($source.'/dist/index.css', '@layer utilities{.flex{display:flex}}');
 
-    expect(fn () => $installer->install($source, replace: true))->toThrow(InvalidExtensionException::class, 'ships Tailwind utilities in dist/index.css (.flex) without its "ev" prefix');
-    expect(fn () => $installer->install(writeStyled('eventful', 'ev', 'ext', '2.0.0'), replace: true))->toThrow(InvalidExtensionException::class, 'ships Tailwind utilities in dist/index.css (.ext\:flex) without its "ev" prefix');
-    expect(fn () => $installer->install(writeStyled('eventful', null, 'ev', '2.0.0'), replace: true))->toThrow(InvalidExtensionException::class, 'declares no Tailwind prefix - add "prefix": "eventful" to "ui" in extension.json');
+    expect(fn () => $installer->install($source, replace: true))->toThrow(InvalidExtensionException::class, '在 dist/index.css 中包含了Tailwind 工具类（.flex），缺少 "ev" 前缀');
+    expect(fn () => $installer->install(writeStyled('eventful', 'ev', 'ext', '2.0.0'), replace: true))->toThrow(InvalidExtensionException::class, '在 dist/index.css 中包含了Tailwind 工具类（.ext\:flex），缺少 "ev" 前缀');
+    expect(fn () => $installer->install(writeStyled('eventful', null, 'ev', '2.0.0'), replace: true))->toThrow(InvalidExtensionException::class, '但未声明 Tailwind 前缀——请在 extension.json 的 "ui" 中添加 "prefix": "eventful"');
     expect(File::get($this->installDirectory.'/eventful/dist/index.css'))->toContain('.ev\:flex');
     $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'version' => '1.0.0', 'enabled' => false]);
 
     // A package that reached the extensions directory another way is stopped when it is enabled.
     Event::fake([ExtensionEnabling::class]);
     File::put($this->installDirectory.'/eventful/dist/index.css', '@layer utilities{.flex{display:flex}}');
-    expect(fn () => $this->app->make(SetsExtensionEnabled::class)->setEnabled('eventful', true))->toThrow(InvalidExtensionException::class, 'without its "ev" prefix');
+    expect(fn () => $this->app->make(SetsExtensionEnabled::class)->setEnabled('eventful', true))->toThrow(InvalidExtensionException::class, '缺少 "ev" 前缀');
     Event::assertNotDispatched(ExtensionEnabling::class);
     expect($assets->currentVersion('eventful'))->toBe($version);
     $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'enabled' => false]);
@@ -392,17 +392,17 @@ test('two enabled extensions cannot build with the same tailwind prefix', functi
 
         // Install with --enable, enable later and upgrade while enabled all go through the same comparison.
         expect(fn () => $installer->install(writeStyled('eventful', 'shared', 'shared'), enable: true))
-            ->toThrow(InvalidExtensionException::class, 'Extension "eventful" cannot use Tailwind prefix "shared": enabled extension "prefix-owner" also declares it.');
+            ->toThrow(InvalidExtensionException::class, '扩展 "eventful" 无法使用 Tailwind 前缀 "shared"：已启用的扩展 "prefix-owner" 也声明了该前缀。');
         $installer->install(writeStyled('eventful', 'shared', 'shared'));
         Event::fake([ExtensionEnabling::class, ExtensionEnabled::class]);
         expect(fn () => $enable->setEnabled('eventful', true))
-            ->toThrow(InvalidExtensionException::class, 'Extension "eventful" cannot use Tailwind prefix "shared": enabled extension "prefix-owner" also declares it.');
+            ->toThrow(InvalidExtensionException::class, '扩展 "eventful" 无法使用 Tailwind 前缀 "shared"：已启用的扩展 "prefix-owner" 也声明了该前缀。');
         Event::assertNothingDispatched();
         $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'enabled' => false]);
 
         $installer->install(writeStyled('eventful', 'ev', 'ev', '1.1.0'), enable: true, replace: true);
         expect(fn () => $installer->install(writeStyled('eventful', 'shared', 'shared', '2.0.0'), replace: true))
-            ->toThrow(InvalidExtensionException::class, 'cannot use Tailwind prefix "shared": enabled extension "prefix-owner" also declares it.');
+            ->toThrow(InvalidExtensionException::class, '无法使用 Tailwind 前缀 "shared"：已启用的扩展 "prefix-owner" 也声明了该前缀。');
         $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'version' => '1.1.0', 'enabled' => true]);
         expect(File::get($this->installDirectory.'/eventful/dist/index.css'))->toContain('.ev\:flex');
         expect(collect($this->app->make(ExtensionRepository::class)->frontendPayload(false))->pluck('prefix', 'id')->all())->toBe(['eventful' => 'ev', 'prefix-owner' => 'shared']);
@@ -457,7 +457,7 @@ test('enabling refuses a migration Laravel would treat as already run', function
     File::put($source.'/database/migrations/'.$core, '<?php');
     Artisan::shouldReceive('call')->never();
 
-    expect(fn () => $this->app->make(InstallsExtensions::class)->install($source, enable: true))->toThrow(InvalidExtensionException::class, 'the panel 存在同名迁移');
+    expect(fn () => $this->app->make(InstallsExtensions::class)->install($source, enable: true))->toThrow(InvalidExtensionException::class, '面板与已有迁移同名');
     $this->assertDatabaseMissing('extensions', ['identifier' => 'eventful']);
 });
 
@@ -499,7 +499,7 @@ test('disabled packages can be installed before their dependencies and cannot be
     $this->app->make(InstallsExtensions::class)->install($source);
 
     $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'version' => '1.0.0', 'enabled' => false]);
-    expect(fn () => $this->app->make(SetsExtensionEnabled::class)->setEnabled('eventful', true))->toThrow(InvalidExtensionException::class, 'requires enabled extension');
+    expect(fn () => $this->app->make(SetsExtensionEnabled::class)->setEnabled('eventful', true))->toThrow(InvalidExtensionException::class, '需要启用扩展');
     $this->assertDatabaseHas('extensions', ['identifier' => 'eventful', 'enabled' => false]);
 });
 
@@ -721,7 +721,7 @@ test('changes are refused up front when an extension directory is not writable',
     chmod($this->installDirectory, 0555);
 
     try {
-        $message = 'The panel cannot write to '.$this->installDirectory.'.';
+        $message = '面板无法写入 '.$this->installDirectory.'.';
         expect(fn () => $this->app->make(InstallsExtensions::class)->install($source, replace: true))->toThrow(InvalidExtensionException::class, $message)
             ->and(fn () => $this->app->make(SetsExtensionEnabled::class)->setEnabled('eventful', false))->toThrow(InvalidExtensionException::class, $message)
             ->and(fn () => $this->app->make(RemovesExtensions::class)->remove('eventful'))->toThrow(InvalidExtensionException::class, $message);

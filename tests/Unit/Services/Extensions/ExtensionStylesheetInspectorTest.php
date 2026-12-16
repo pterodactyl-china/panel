@@ -115,7 +115,7 @@ test('two stylesheets accepted under different prefixes cannot define the same s
     expect(conflictReason($build('bb'), 'bb'))->toBeNull();
     expect(array_intersect($names($build('aa')), $names($build('bb'))))->toBe([]);
     // Whatever one extension is accepted with, the other is rejected for.
-    expect(conflictReason($build('aa'), 'bb'))->toContain('without its "bb" prefix', '.aa\:grid-cols-2, .aa\:sm\:grid-cols-3, --aa-text-sm');
+    expect(conflictReason($build('aa'), 'bb'))->toContain('缺少 "bb" 前缀', '.aa\:grid-cols-2, .aa\:sm\:grid-cols-3, --aa-text-sm');
 });
 
 test('only looks inside the tailwind layers', function (): void {
@@ -137,22 +137,22 @@ test('names the stylesheet, what it found and the prefix to build with', functio
     if ($expected === null) {
         expect($reason)->toBeNull();
     } else {
-        expect($reason)->toContain('Extension "probe" ships '.$expected.' in dist/assets/index.css', 'without its "hw" prefix', 'build Tailwind with `prefix(hw)`', '`hw:flex`');
+        expect($reason)->toContain('扩展 "probe" 在 dist/assets/index.css 中包含了'.$expected, '缺少 "hw" 前缀', '`prefix(hw)`', '`hw:flex`');
     }
 })->with([
     'prefixed' => [PREFIXED, null],
-    'utilities and theme' => [UNPREFIXED, 'Tailwind utilities and theme variables'],
-    'utilities' => ['@layer utilities{.flex{display:flex}}', 'Tailwind utilities'],
-    'theme' => ['@layer theme{:root{--spacing:.25rem}}', 'Tailwind theme variables'],
-    'another prefix' => ['@layer utilities{.ext\:flex{display:flex}}', 'Tailwind utilities'],
+    'utilities and theme' => [UNPREFIXED, 'Tailwind 工具类与主题变量'],
+    'utilities' => ['@layer utilities{.flex{display:flex}}', 'Tailwind 工具类'],
+    'theme' => ['@layer theme{:root{--spacing:.25rem}}', 'Tailwind 主题变量'],
+    'another prefix' => ['@layer utilities{.ext\:flex{display:flex}}', 'Tailwind 工具类'],
 ]);
 
 test('a build with Tailwind layers needs a declared prefix and is told which line to add', function (): void {
     expect(conflictReason(PREFIXED, null))->toContain(
-        'Extension "probe" ships Tailwind utilities and theme variables in dist/assets/index.css',
-        'but declares no Tailwind prefix - add "prefix": "probe" to "ui" in extension.json, build Tailwind with `prefix(probe)`, write its classes as `probe:flex`',
+        '扩展 "probe" 在 dist/assets/index.css 中包含了Tailwind 工具类与主题变量',
+        '但未声明 Tailwind 前缀——请在 extension.json 的 "ui" 中添加 "prefix": "probe"，使用 `prefix(probe)` 构建 Tailwind，将类名写作 `probe:flex`',
     );
-    expect(conflictReason('@layer utilities{.flex{display:flex}}', null))->toContain('ships Tailwind utilities in', 'add "prefix": "probe"');
+    expect(conflictReason('@layer utilities{.flex{display:flex}}', null))->toContain('中包含了Tailwind 工具类', '添加 "prefix": "probe"');
 });
 
 test('a build without Tailwind layers needs no prefix', function (): void {
@@ -160,7 +160,7 @@ test('a build without Tailwind layers needs no prefix', function (): void {
 });
 
 test('lists a handful of the offending names', function (): void {
-    expect(conflictReason('@layer utilities{.a{}.b{}.c{}.d{}.e{}.f{}.g{}}', 'hw', 'dist/index.css'))->toContain('(.a, .b, .c, .d, .e, ...)');
+    expect(conflictReason('@layer utilities{.a{}.b{}.c{}.d{}.e{}.f{}.g{}}', 'hw', 'dist/index.css'))->toContain('（.a, .b, .c, .d, .e, ...）');
 });
 
 test('an extension without a frontend has no stylesheets to inspect', function (): void {

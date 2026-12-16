@@ -33,7 +33,7 @@ final class ExtensionCompatibility
                 $dependencies = array_keys($manifest->dependencies());
                 $failed = array_intersect($dependencies, array_keys($errors));
                 if ($failed !== []) {
-                    $errors[$id] = sprintf('Extension "%s" requires unavailable extension "%s".', $id, reset($failed));
+                    $errors[$id] = sprintf('扩展 "%s" 依赖的扩展 "%s" 不可用。', $id, reset($failed));
                 } elseif (array_diff($dependencies, array_keys($accepted)) === []) {
                     $accepted[$id] = $manifest;
                 } else {
@@ -46,7 +46,7 @@ final class ExtensionCompatibility
 
             if (! $progress) {
                 foreach (array_keys($remaining) as $id) {
-                    $errors[$id] = sprintf('Extension "%s" has a circular extension dependency.', $id);
+                    $errors[$id] = sprintf('扩展 "%s" 存在循环依赖。', $id);
                 }
 
                 break;
@@ -91,16 +91,16 @@ final class ExtensionCompatibility
             return;
         }
 
-        $owners = ['the panel' => $this->migrationNames(database_path('migrations'))];
+        $owners = ['面板' => $this->migrationNames(database_path('migrations'))];
         foreach ($installed as $other) {
             if ($other->id !== $manifest->id) {
-                $owners[sprintf('extension "%s"', $other->id)] = $this->migrationNames($other->path('database', 'migrations'));
+                $owners[sprintf('扩展 "%s"', $other->id)] = $this->migrationNames($other->path('database', 'migrations'));
             }
         }
 
         foreach ($owners as $owner => $taken) {
             $shared = array_intersect($names, $taken);
-            throw_if($shared !== [], InvalidExtensionException::class, sprintf('扩展 "%s" 无法执行迁移 "%s"：%s 存在同名迁移，Laravel 会认为它已执行。请重命名迁移文件。', $manifest->id, reset($shared), $owner));
+            throw_if($shared !== [], InvalidExtensionException::class, sprintf('扩展 "%s" 无法执行迁移 "%s"：%s与已有迁移同名，Laravel 会认为它已执行。请重命名迁移文件。', $manifest->id, reset($shared), $owner));
         }
     }
 
@@ -126,12 +126,12 @@ final class ExtensionCompatibility
 
         $owner = $enabled->first(fn (ExtensionManifest $other): bool => $other->id !== $manifest->id && ExtensionComposerInspector::autoloaderSuffix($other->directory) === $suffix);
         $claimant = match (true) {
-            $suffix === ExtensionComposerInspector::autoloaderSuffix(base_path()) => 'the panel',
-            $owner instanceof ExtensionManifest => sprintf('enabled extension "%s"', $owner->id),
+            $suffix === ExtensionComposerInspector::autoloaderSuffix(base_path()) => '面板',
+            $owner instanceof ExtensionManifest => sprintf('扩展 "%s"', $owner->id),
             default => null,
         };
 
-        throw_if($claimant !== null, InvalidExtensionException::class, sprintf('扩展 "%s" 无法加载其 vendor/autoload.php：%s 使用了相同的 Composer 自动加载器（ComposerAutoloaderInit%s）。请在其 composer.json 中设置 "config.autoloader-suffix" 并运行 composer dump-autoload。', $manifest->id, $claimant, $suffix));
+        throw_if($claimant !== null, InvalidExtensionException::class, sprintf('扩展 "%s" 无法加载其 vendor/autoload.php：%s使用了相同的 Composer 自动加载器（ComposerAutoloaderInit%s）。请在其 composer.json 中设置 "config.autoloader-suffix" 并运行 composer dump-autoload。', $manifest->id, $claimant, $suffix));
     }
 
     /** @param Collection<string, ExtensionManifest> $enabled */
@@ -149,11 +149,11 @@ final class ExtensionCompatibility
 
             $prefixes = array_intersect($manifest->rootPrefixes, $other->rootPrefixes);
             if ($prefixes !== []) {
-                return sprintf('Extension "%s" cannot claim root path "/%s": enabled extension "%s" also declares it.', $manifest->id, reset($prefixes), $other->id);
+                return sprintf('扩展 "%s" 无法声明根路径 "/%s"：已启用的扩展 "%s" 也声明了该路径。', $manifest->id, reset($prefixes), $other->id);
             }
 
             if ($manifest->uiPrefix !== null && $manifest->uiPrefix === $other->uiPrefix) {
-                return sprintf('Extension "%s" cannot use Tailwind prefix "%s": enabled extension "%s" also declares it.', $manifest->id, $manifest->uiPrefix, $other->id);
+                return sprintf('扩展 "%s" 无法使用 Tailwind 前缀 "%s"：已启用的扩展 "%s" 也声明了该前缀。', $manifest->id, $manifest->uiPrefix, $other->id);
             }
 
             // Overlapping PSR-4 prefixes would let one extension's classes, its provider
@@ -161,7 +161,7 @@ final class ExtensionCompatibility
             foreach (array_keys($manifest->autoload) as $namespace) {
                 $claimed = array_find(array_keys($other->autoload), fn (string $prefix): bool => ExtensionManifest::namespacesOverlap($namespace, $prefix));
                 if ($claimed !== null) {
-                    return sprintf('Extension "%s" cannot autoload "%s": enabled extension "%s" autoloads "%s".', $manifest->id, $namespace, $other->id, $claimed);
+                    return sprintf('扩展 "%s" 无法自动加载 "%s"：已启用的扩展 "%s" 自动加载了 "%s"。', $manifest->id, $namespace, $other->id, $claimed);
                 }
             }
         }
@@ -170,11 +170,11 @@ final class ExtensionCompatibility
         foreach ($manifest->dependencies() as $id => $constraint) {
             $dependency = $enabled->get($id);
             if ($id === $parent && ! $dependency?->isTheme()) {
-                return sprintf('Theme "%s" extends "%s", which is not an enabled theme.', $manifest->id, $id);
+                return sprintf('主题 "%s" 继承的 "%s" 不是已启用的主题。', $manifest->id, $id);
             }
 
             if ($dependency === null || ! Semver::satisfies($dependency->version, $constraint)) {
-                return sprintf('Extension "%s" requires enabled extension "%s" %s.', $manifest->id, $id, $constraint);
+                return sprintf('扩展 "%s" 需要启用扩展 "%s" %s。', $manifest->id, $id, $constraint);
             }
         }
 
@@ -198,9 +198,10 @@ final class ExtensionCompatibility
             'sdk' => config()->string('extensions.sdk_version'),
             'php' => PHP_VERSION,
         ];
+        $labels = ['panel' => '面板', 'sdk' => 'SDK', 'php' => 'PHP'];
         foreach ($manifest->requirements as $runtime => $constraint) {
             if (! Semver::satisfies($versions[$runtime], $constraint)) {
-                return sprintf('Extension "%s" requires %s %s; installed version is %s.', $manifest->id, $runtime, $constraint, $versions[$runtime]);
+                return sprintf('扩展 "%s" 需要 %s %s；当前安装版本为 %s。', $manifest->id, $labels[$runtime], $constraint, $versions[$runtime]);
             }
         }
 

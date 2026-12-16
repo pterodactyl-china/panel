@@ -37,10 +37,10 @@ final class ExtensionDirectories
         }
 
         throw new InvalidExtensionException(sprintf(
-            'The panel cannot write to %s. Give %s write access to %s, then try again.',
+            '面板无法写入 %s。请授予 %s 对%s的写权限后重试。',
             implode(', ', $blocked),
             $this->processUser(),
-            count($blocked) === 1 ? 'it' : 'them',
+            count($blocked) === 1 ? '该目录' : '这些目录',
         ));
     }
 
@@ -57,6 +57,6 @@ final class ExtensionDirectories
     {
         $user = function_exists('posix_geteuid') ? posix_getpwuid(posix_geteuid()) : false;
 
-        return $user === false ? 'the user the panel runs as' : "the {$user['name']} user";
+        return $user === false ? '面板运行用户' : "用户 {$user['name']}";
     }
 }

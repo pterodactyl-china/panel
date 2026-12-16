@@ -31,7 +31,7 @@ final class ExtensionDistFiles
      */
     public static function list(string $directory, string $name = 'dist'): array
     {
-        throw_if(is_link(mb_rtrim($directory, '/\\')), InvalidExtensionException::class, "ships {$name}, which is a symbolic link; {$name} may only contain browser assets.");
+        throw_if(is_link(mb_rtrim($directory, '/\\')), InvalidExtensionException::class, "{$name} 是符号链接；{$name} 只能包含浏览器静态资源。");
 
         $files = [];
         // Directories are listed too, so a linked directory is refused rather than silently skipped.
@@ -40,14 +40,14 @@ final class ExtensionDistFiles
         foreach ($finder as $file) {
             $relative = str_replace('\\', '/', $file->getRelativePathname());
             $problem = match (true) {
-                $file->isLink() => 'a symbolic link',
-                preg_match('~(^|/)\.~', $relative) === 1 => 'a dotfile',
+                $file->isLink() => '符号链接',
+                preg_match('~(^|/)\.~', $relative) === 1 => '隐藏文件',
                 $file->isDir() => null,
-                ! $file->isFile() => 'not a regular file',
-                ! in_array(mb_strtolower($file->getExtension()), self::EXTENSIONS, true) => 'not a browser asset',
+                ! $file->isFile() => '非普通文件',
+                ! in_array(mb_strtolower($file->getExtension()), self::EXTENSIONS, true) => '非浏览器静态资源',
                 default => null,
             };
-            throw_if($problem !== null, InvalidExtensionException::class, "ships {$name}/{$relative}, which is {$problem}; {$name} may only contain browser assets.");
+            throw_if($problem !== null, InvalidExtensionException::class, "{$name}/{$relative} 是{$problem}；{$name} 只能包含浏览器静态资源。");
 
             if ($file->isFile()) {
                 $files[$relative] = $file->getPathname();
