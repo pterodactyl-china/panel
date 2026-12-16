@@ -41,7 +41,7 @@ class UserResource extends AdminResource
             'language' => $user->language,
             'root_admin' => (bool) $user->root_admin,
             '2fa' => (bool) $user->use_totp,
-            'image' => $user->avatar_url ?? 'https://gravatar.com/avatar/'.md5(Str::lower($user->email)),
+            'image' => $user->avatar_url ?? 'https://cravatar.com/avatar/'.md5(Str::lower($user->email)),
             'avatar' => $user->avatar_url,
             'servers_count' => (int) ($user->servers_count ?? 0),
             'subuser_of_count' => (int) ($user->subuser_of_count ?? 0),

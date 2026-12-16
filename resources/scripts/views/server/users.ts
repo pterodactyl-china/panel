@@ -300,7 +300,7 @@ const noop = () => {};
 const viewer: SubuserSummary = {
     uuid: '11111111-1111-4111-8111-111111111111',
     email: 'alex@example.test',
-    image: 'https://www.gravatar.com/avatar/00000000000000000000000000000000',
+    image: 'https://cravatar.com/avatar/00000000000000000000000000000000',
     twoFactor: true,
     permissions: ['websocket.connect', 'control.console', 'control.start', 'control.stop', 'control.restart'],
     permissionCount: 4,
@@ -311,7 +311,7 @@ const subuserFixtures: readonly SubuserSummary[] = [
     {
         uuid: '22222222-2222-4222-8222-222222222222',
         email: 'sam@example.test',
-        image: 'https://www.gravatar.com/avatar/11111111111111111111111111111111',
+        image: 'https://cravatar.com/avatar/11111111111111111111111111111111',
         twoFactor: false,
         permissions: ['websocket.connect', 'control.console', 'backup.read', 'backup.create'],
         permissionCount: 3,
@@ -320,7 +320,7 @@ const subuserFixtures: readonly SubuserSummary[] = [
     {
         uuid: '33333333-3333-4333-8333-333333333333',
         email: 'jordan@example.test',
-        image: 'https://www.gravatar.com/avatar/22222222222222222222222222222222',
+        image: 'https://cravatar.com/avatar/22222222222222222222222222222222',
         twoFactor: true,
         permissions: ['websocket.connect', 'user.read', 'user.create', 'user.update', 'user.delete'],
         permissionCount: 4,

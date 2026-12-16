@@ -130,7 +130,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaae",
                                     "username": "admin",
                                     "email": "admin@example.test",
-                                    "image": "https://gravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
+                                    "image": "https://cravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -159,7 +159,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaam",
                                     "username": "helper",
                                     "email": "helper@example.test",
-                                    "image": "https://gravatar.com/avatar/db133fd5a01229dc12009a42eaa2e3c3",
+                                    "image": "https://cravatar.com/avatar/db133fd5a01229dc12009a42eaa2e3c3",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -195,7 +195,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaai",
                                     "username": "owner",
                                     "email": "owner@example.test",
-                                    "image": "https://gravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
+                                    "image": "https://cravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -227,7 +227,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaae",
                                     "username": "admin",
                                     "email": "admin@example.test",
-                                    "image": "https://gravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
+                                    "image": "https://cravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -258,7 +258,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaaq",
                                     "username": "limited",
                                     "email": "limited@example.test",
-                                    "image": "https://gravatar.com/avatar/6a005a5825ef8aa17b476a64d40e7aab",
+                                    "image": "https://cravatar.com/avatar/6a005a5825ef8aa17b476a64d40e7aab",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -420,7 +420,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaae",
                                     "username": "admin",
                                     "email": "admin@example.test",
-                                    "image": "https://gravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
+                                    "image": "https://cravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -451,7 +451,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaaq",
                                     "username": "limited",
                                     "email": "limited@example.test",
-                                    "image": "https://gravatar.com/avatar/6a005a5825ef8aa17b476a64d40e7aab",
+                                    "image": "https://cravatar.com/avatar/6a005a5825ef8aa17b476a64d40e7aab",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"

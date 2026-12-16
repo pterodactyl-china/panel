@@ -96,7 +96,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaae",
                                     "username": "admin",
                                     "email": "admin@example.test",
-                                    "image": "https://gravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
+                                    "image": "https://cravatar.com/avatar/51965088c5db83c3fd307f308d25198a",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -128,7 +128,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaai",
                                     "username": "owner",
                                     "email": "owner@example.test",
-                                    "image": "https://gravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
+                                    "image": "https://cravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"
@@ -316,7 +316,7 @@
                                     "identifier": "user_aaaaaaaaabaabaaaaaaaaaaaai",
                                     "username": "owner",
                                     "email": "owner@example.test",
-                                    "image": "https://gravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
+                                    "image": "https://cravatar.com/avatar/f17712239715b86f1dfd9ba550b7f607",
                                     "avatar": null,
                                     "2fa_enabled": false,
                                     "created_at": "2026-01-02T03:04:05+00:00"

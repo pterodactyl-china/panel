@@ -32,7 +32,7 @@ test('subuser can be created', function (array $permissions): void {
         'identifier' => $subuser->identifier,
         'username' => $subuser->username,
         'email' => $email,
-        'image' => 'https://gravatar.com/avatar/'.md5(Str::lower($email)),
+        'image' => 'https://cravatar.com/avatar/'.md5(Str::lower($email)),
         'avatar' => null,
         '2fa_enabled' => false,
         'created_at' => $subuser->created_at->toAtomString(),
