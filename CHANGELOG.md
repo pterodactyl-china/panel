@@ -3,6 +3,21 @@ This file is a running track of new features and fixes to each version of the pa
 
 This project follows [Semantic Versioning](http://semver.org) guidelines.
 
+## v2.0.0.1
+
+### 修复
+
+- 修复非英文语言下 `/locales/locale.json` 多语言批量加载参数（如 `locale=zh+en`）校验失败并返回 302 重定向的问题，现可返回标准多语言 JSON（#101）。
+- 中文姓名改为按「姓氏在前、名字在后」输入与展示，覆盖管理后台用户表单、用户/服务器列表、通知与命令行创建用户。
+- 默认头像地址由 Gravatar 切换为 Cravatar。
+- 活动日志页面「所有事件」筛选器改用中文标签。
+- 汉化 Logo 上传/移除提示及设置保存提示中的分区名称。
+- 发布包不再包含构建过程产生的日志与缓存文件。
+
+### 变更
+
+- 文档链接统一迁移至 `docs.pterodactyl.top`。
+
 ## v2.0.0.0
 
 首个稳定版 2.0 发布。若要将 1.x 面板升级到 2.0，请按 [Upgrading From 1.x](https://docs.pterodactyl.top/v2/upgrading/upgrading-from-v1) 操作；`p:upgrade` 不会把 1.x 面板升级到 2.0。
