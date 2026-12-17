@@ -30,7 +30,7 @@ class ProcessRunnableCommand extends Command
             ->whereRaw('next_run_at <= NOW()')
             ->get();
 
-        if ($schedules->count() < 1) {
+        if ($schedules->isEmpty()) {
             $this->line('没有需要运行的服务器计划任务。');
 
             return 0;
