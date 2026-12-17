@@ -55,6 +55,8 @@ services:
   cache:
     image: redis:7.4-alpine
     restart: unless-stopped
+    environment:
+      TZ: "Asia/Shanghai"
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - "/srv/pterodactyl/redis:/data"

@@ -56,7 +56,7 @@ wait_for docker exec "$database" healthcheck.sh --connect --innodb_initialized
 wait_for docker exec "$redis" redis-cli ping
 
 environment=(
-  -e APP_ENVIRONMENT_ONLY=true -e APP_URL=http://panel.example -e APP_TIMEZONE=UTC
+  -e APP_ENVIRONMENT_ONLY=true -e APP_URL=http://panel.example
   -e APP_KEY=base64:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
   -e HASHIDS_SALT=smoke-test-only -e DB_HOST="$database" -e DB_DATABASE=panel
   -e DB_USERNAME=panel -e DB_PASSWORD=smoke-test-only -e CACHE_STORE=redis
@@ -93,6 +93,8 @@ docker exec "$app" /bin/ash -ec '
   test ! -d vendor/laravel/boost
   test -s public/assets/manifest.json
   test -s public/assets/svgs/server_error.svg
+  test "$(date +%z)" = +0800
+  test "$(php -r 'echo date_default_timezone_get();')" = Asia/Shanghai
   curl -fsS -c /tmp/smoke-cookies http://127.0.0.1/auth/login >/dev/null
 '
 test "$(docker exec "$redis" redis-cli -n 1 dbsize)" -gt 0

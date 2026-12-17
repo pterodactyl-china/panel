@@ -39,7 +39,8 @@ docker compose exec panel php artisan p:user:make
 | 变量 | 用途 / 默认值 |
 | --- | --- |
 | `APP_URL` | 公开 URL，包含协议 |
-| `APP_TIMEZONE` | 应用时区，通常为 `UTC` |
+| `APP_TIMEZONE` | 应用时区，默认 `Asia/Shanghai` |
+| `TZ` | 容器系统时区，默认 `Asia/Shanghai` |
 | `APP_KEY`, `HASHIDS_SALT` | 稳定的共享密钥；不存在时在首次启动生成 |
 | `APP_ENV` / `APP_DEBUG` | 镜像默认值：`production` / `false` |
 | `APP_ENVIRONMENT_ONLY` | 设为 `true` 时通过环境变量管理应用设置 |

@@ -170,7 +170,7 @@ jobs:
         working-directory: /var/www/pterodactyl
         run: |
           php artisan p:environment:setup --no-interaction --new-salt --author=install@example.com --url=http://localhost \
-            --timezone=UTC --cache=redis --session=redis --queue=redis --redis-host=127.0.0.1 --redis-pass= --redis-port=6379 \
+            --timezone=Asia/Shanghai --cache=redis --session=redis --queue=redis --redis-host=127.0.0.1 --redis-pass= --redis-port=6379 \
             --settings-ui=true --telemetry=false
           php artisan p:environment:database --no-interaction --host=127.0.0.1 --port=3306 --database=panel \
             --username=pterodactyl --password="$DB_PASSWORD"
