@@ -98,10 +98,19 @@ jobs:
       - name: Add repositories (Debian and Ubuntu 26.04)
         if: startsWith(matrix.os, 'debian') || matrix.os == 'ubuntu:26.04'
         run: |
+          set -euo pipefail
           apt-get update
           apt -y install curl ca-certificates gnupg2 lsb-release
           echo "deb https://packages.sury.org/php/ $(lsb_release -sc) main" | tee /etc/apt/sources.list.d/sury-php.list
-          curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --dearmor -o /etc/apt/trusted.gpg.d/sury-keyring.gpg
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL --connect-timeout 20 --max-time 60 https://packages.sury.org/php/apt.gpg -o /tmp/sury-apt.gpg \
+              && gpg --dearmor -o /etc/apt/trusted.gpg.d/sury-keyring.gpg /tmp/sury-apt.gpg; then
+              break
+            fi
+            echo "Sury key download failed (attempt $attempt/5), retrying..." >&2
+            sleep 5
+          done
+          test -s /etc/apt/trusted.gpg.d/sury-keyring.gpg
 
       - name: Install packages
         run: |
@@ -109,7 +118,17 @@ jobs:
           apt -y install php8.3 php8.3-{common,cli,gd,mysql,mbstring,bcmath,xml,fpm,curl,zip,intl} mariadb-server redis-server tar unzip curl nginx
 
       - name: Install Composer
-        run: curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if curl -fsSL --connect-timeout 20 --max-time 60 https://getcomposer.org/installer -o /tmp/composer-setup.php; then
+              break
+            fi
+            echo "Composer installer download failed (attempt $attempt/5), retrying..." >&2
+            sleep 5
+          done
+          test -s /tmp/composer-setup.php
+          php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
