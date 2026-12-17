@@ -103,13 +103,6 @@ jobs:
           echo "deb https://packages.sury.org/php/ $(lsb_release -sc) main" | tee /etc/apt/sources.list.d/sury-php.list
           curl -fsSL https://packages.sury.org/php/apt.gpg | gpg --dearmor -o /etc/apt/trusted.gpg.d/sury-keyring.gpg
 
-      - name: Add Redis and MariaDB repositories (Debian 12)
-        if: matrix.os == 'debian:12'
-        run: |
-          curl -fsSL https://packages.redis.io/gpg | gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
-          echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/redis.list
-          curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | bash
-
       - name: Install packages
         run: |
           apt update
