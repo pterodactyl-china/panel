@@ -31,5 +31,5 @@ test('locations created or updated without the http api meet the same rules', fu
 
 test('extension field values that no request validated are refused', function (): void {
     expect(fn () => $this->app->make(CreatesLocations::class)->create(['short' => 'ext', 'extensions' => ['billing' => ['plan' => 'pro']]]))
-        ->toThrow(InvalidArgumentException::class, 'must come from a request that validated them');
+        ->toThrow(InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求');
 });

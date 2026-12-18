@@ -74,7 +74,7 @@ abstract class ExtensionProvider extends ServiceProvider
         parent::__construct($app);
         $this->extension = $extension
             ?? $this->app->make(ExtensionRepository::class)->discovered()->first(fn (ExtensionManifest $manifest): bool => $manifest->provider !== null && strcasecmp(mb_ltrim($manifest->provider, '\\'), static::class) === 0)
-            ?? throw new InvalidExtensionException(sprintf('No installed extension declares %s as its provider.', static::class));
+            ?? throw new InvalidExtensionException(sprintf('没有任何已安装的扩展将 %s 声明为其 Provider。', static::class));
     }
 
     final public function beginRegistration(): void
@@ -215,10 +215,10 @@ abstract class ExtensionProvider extends ServiceProvider
     protected function registerRootRoutes(string $path, ?string $prefix = null): void
     {
         $prefixes = $prefix === null ? $this->extension->rootPrefixes : [$prefix];
-        throw_if($prefixes === [], InvalidExtensionException::class, sprintf('Extension "%s" declares no "routes.root" prefixes in its manifest.', $this->id()));
+        throw_if($prefixes === [], InvalidExtensionException::class, sprintf('扩展 "%s" 未在其清单中声明任何 "routes.root" 前缀。', $this->id()));
 
         foreach ($prefixes as $claimed) {
-            throw_unless(in_array($claimed, $this->extension->rootPrefixes, true), InvalidExtensionException::class, sprintf('Extension "%s" does not declare the root path prefix "%s" in its manifest.', $this->id(), $claimed));
+            throw_unless(in_array($claimed, $this->extension->rootPrefixes, true), InvalidExtensionException::class, sprintf('扩展 "%s" 未在其清单中声明根路径前缀 "%s"。', $this->id(), $claimed));
             $this->registerRouteFile($path, ['web', 'throttle:extensions.root'], '/'.$claimed, 'root.'.$claimed, scopeBindings: false);
         }
     }

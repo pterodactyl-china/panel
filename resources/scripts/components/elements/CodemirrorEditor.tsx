@@ -601,8 +601,8 @@ class CustomSearchPanel implements Panel {
         this.searchField = document.createElement('input');
         this.searchField.className = 'cm-textfield';
         this.searchField.name = 'search';
-        this.searchField.placeholder = 'Find';
-        this.searchField.setAttribute('aria-label', 'Find');
+        this.searchField.placeholder = '查找';
+        this.searchField.setAttribute('aria-label', '查找');
         this.searchField.setAttribute('main-field', 'true');
         this.searchField.value = query.search;
         this.searchField.oninput = this.commit;
@@ -651,7 +651,7 @@ class CustomSearchPanel implements Panel {
         );
 
         const allBtn = this.createActionButton(
-            'All',
+            '全部',
             '选择所有匹配 (Alt+Enter)',
             'select',
             () => selectMatches(this.view),
@@ -714,7 +714,7 @@ class CustomSearchPanel implements Panel {
                 'primary'
             );
             const replaceAllBtn = this.createActionButton(
-                'All',
+                '全部替换',
                 '全部替换',
                 'replaceAll',
                 () => replaceAll(this.view),

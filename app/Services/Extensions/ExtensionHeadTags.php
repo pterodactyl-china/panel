@@ -95,7 +95,7 @@ final class ExtensionHeadTags implements Htmlable
      */
     private function parse(array $tags): array
     {
-        throw_if(count($tags) > ExtensionHeadTag::LIMIT, InvalidArgumentException::class, sprintf('An extension may register at most %d head tags.', ExtensionHeadTag::LIMIT));
+        throw_if(count($tags) > ExtensionHeadTag::LIMIT, InvalidArgumentException::class, sprintf('单个扩展最多可注册 %d 个 head 标签。', ExtensionHeadTag::LIMIT));
 
         $parsed = [];
         foreach ($tags as $tag) {

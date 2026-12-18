@@ -35,7 +35,7 @@ class DatabaseController extends AdminApiController
             [
                 'code' => 'HttpException',
                 'status' => '403',
-                'detail' => 'Access to this resource is not allowed due to the current installation state.',
+                'detail' => '当前服务器安装状态不允许访问此资源。',
             ],
         ],
     ];
@@ -130,6 +130,6 @@ class DatabaseController extends AdminApiController
 
     private function assertServerInstalled(Server $server): void
     {
-        throw_unless($server->isInstalled(), HttpException::class, Response::HTTP_FORBIDDEN, 'Access to this resource is not allowed due to the current installation state.');
+        throw_unless($server->isInstalled(), HttpException::class, Response::HTTP_FORBIDDEN, '当前服务器安装状态不允许访问此资源。');
     }
 }

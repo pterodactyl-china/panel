@@ -34,7 +34,7 @@ describe('extensions/registry', () => {
         const batch = registry.createExtensionRegistryBatch();
 
         expect(() => registry.registerSlotComponent('ext', 'dashboard.typo' as never, Component, batch)).toThrow(
-            /Unknown slot/
+            /未知插槽/
         );
     });
 
@@ -93,13 +93,13 @@ describe('extensions/registry', () => {
 
         registry.registerSlotComponent('demo', 'dashboard.before', Component, batch);
         expect(() => registry.registerScreen('demo', 'other', async () => ({ default: Component }), batch)).toThrow(
-            'Undeclared'
+            '未声明的页面'
         );
-        expect(() => registry.commitExtensionRegistryBatch('demo', batch)).toThrow('Missing implementation');
+        expect(() => registry.commitExtensionRegistryBatch('demo', batch)).toThrow('缺少实现');
         expect(registry.getSlotComponents('dashboard.before')).toEqual([]);
         registry.abortExtensionRegistryBatch(batch);
         expect(() => registry.registerScreen('demo', 'main', async () => ({ default: Component }), batch)).toThrow(
-            'closed'
+            '已关闭'
         );
     });
 
@@ -144,8 +144,8 @@ describe('extensions/registry', () => {
         const before = registry.getExtensionTableColumns('admin.nodes');
 
         registry.registerExtensionTableColumn(column, batch);
-        expect(() => registry.registerExtensionTableColumn(column, batch)).toThrow('Duplicate');
-        expect(() => registry.commitExtensionRegistryBatch('demo', batch)).toThrow('Missing implementation');
+        expect(() => registry.registerExtensionTableColumn(column, batch)).toThrow('重复');
+        expect(() => registry.commitExtensionRegistryBatch('demo', batch)).toThrow('缺少实现');
         expect(registry.getExtensionTableColumns('admin.nodes')).toBe(before);
         expect(changed).not.toHaveBeenCalled();
         registry.registerScreen('demo', 'main', async () => ({ default: Component }), batch);
@@ -284,14 +284,14 @@ describe('extensions/registry', () => {
         );
         expect(() =>
             registry.registerScreen('demo', 'open', importer, undeclared, { badge: 'three' as never })
-        ).toThrow('must be functions');
+        ).toThrow('必须是函数');
         registry.abortExtensionRegistryBatch(undeclared);
 
         const missing = registry.createExtensionRegistryBatch();
 
         registry.registerScreen('demo', 'gated', importer, missing);
         registry.registerScreen('demo', 'open', importer, missing, { badge });
-        expect(() => registry.commitExtensionRegistryBatch('demo', missing)).toThrow('Missing visibility predicate');
+        expect(() => registry.commitExtensionRegistryBatch('demo', missing)).toThrow('缺少可见性判断函数');
         expect(registry.getScreenOptions('demo', 'open')).toBeUndefined();
         registry.abortExtensionRegistryBatch(missing);
 

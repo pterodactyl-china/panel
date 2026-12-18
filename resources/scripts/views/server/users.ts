@@ -158,7 +158,7 @@ function useSubuserListModel(): SubuserListModel {
                 attempt(async () => {
                     await mutateAsync(deleteServerSubuserInput(uuid, subuserUuid));
                     toast.success('子用户已移除', {
-                        description: `${subuser.attributes.email} no longer has access to this server.`,
+                        description: `${subuser.attributes.email} 已无法访问此服务器。`,
                     });
                 })
             );

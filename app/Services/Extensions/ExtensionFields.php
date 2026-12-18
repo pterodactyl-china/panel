@@ -61,7 +61,7 @@ final readonly class ExtensionFields
                     $authorized[] = $extension;
                 }
             } catch (Throwable $exception) {
-                $this->extensions->recordFailure($extension, sprintf('Authorizing its %s fields failed with %s; the log has the details.', class_basename($this->modelClass($model)), class_basename($exception)), $exception, 'fields');
+                $this->extensions->recordFailure($extension, sprintf('授权其 %s 字段时失败：%s；详情请查看日志。', class_basename($this->modelClass($model)), class_basename($exception)), $exception, 'fields');
             }
         }
 
@@ -79,7 +79,7 @@ final readonly class ExtensionFields
     public function authorize(Model|string $model, array $submitted, bool $applicationApi = false): void
     {
         foreach (array_intersect_key($this->for($this->modelClass($model), $applicationApi), array_flip($submitted)) as $extension => $fields) {
-            throw_unless($this->authorized($fields, $model), AuthorizationException::class, sprintf('You are not allowed to change the %s fields.', $extension));
+            throw_unless($this->authorized($fields, $model), AuthorizationException::class, sprintf('您无权修改 %s 的字段。', $extension));
         }
     }
 
@@ -105,7 +105,7 @@ final readonly class ExtensionFields
                 [$errors, $checked] = $this->check($extension, $fields, $model, $values[$extension]);
             } catch (Throwable $exception) {
                 // The message can carry query bindings or credentials, so only the log gets it.
-                $this->extensions->recordFailure($extension, sprintf('Validating its %s fields failed with %s; the log has the details.', class_basename($this->modelClass($model)), class_basename($exception)), $exception, 'fields');
+                $this->extensions->recordFailure($extension, sprintf('验证其 %s 字段时失败：%s；详情请查看日志。', class_basename($this->modelClass($model)), class_basename($exception)), $exception, 'fields');
                 $validator->errors()->add('extensions.'.$extension, sprintf('%s 的字段无法读取，因此未保存。', $extension));
 
                 continue;
@@ -162,7 +162,7 @@ final readonly class ExtensionFields
                 }
             } catch (Throwable $exception) {
                 // The message can carry query bindings or credentials, so only the log gets it.
-                $this->extensions->recordFailure($extension, sprintf('Reading its %s fields failed with %s; the log has the details.', class_basename($model), class_basename($exception)), $exception, 'fields');
+                $this->extensions->recordFailure($extension, sprintf('读取其 %s 字段时失败：%s；详情请查看日志。', class_basename($model), class_basename($exception)), $exception, 'fields');
             }
         }
 
@@ -360,11 +360,11 @@ final readonly class ExtensionFields
         }
 
         $secrets = $this->container->call($fields.'@secrets', $this->modelParameters($model));
-        throw_unless(is_array($secrets), UnexpectedValueException::class, 'Extension field secrets must be a list of field names.');
+        throw_unless(is_array($secrets), UnexpectedValueException::class, '扩展字段 secrets 必须是字段名列表。');
 
         $names = [];
         foreach ($secrets as $name) {
-            throw_unless(is_string($name), UnexpectedValueException::class, 'Extension field secrets must be a list of field names.');
+            throw_unless(is_string($name), UnexpectedValueException::class, '扩展字段 secrets 必须是字段名列表。');
             $names[] = $name;
         }
 

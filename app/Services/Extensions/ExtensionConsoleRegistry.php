@@ -39,7 +39,7 @@ final class ExtensionConsoleRegistry
     {
         $commands = [];
         foreach ($classes as $class) {
-            throw_unless(is_subclass_of($class, Command::class), InvalidArgumentException::class, sprintf('Extension "%s" registered "%s", which is not a console command.', $identifier, $class));
+            throw_unless(is_subclass_of($class, Command::class), InvalidArgumentException::class, sprintf('扩展 "%s" 注册了 "%s"，但它不是控制台命令。', $identifier, $class));
             $commands[] = $class;
         }
 
@@ -74,13 +74,13 @@ final class ExtensionConsoleRegistry
                     $names = $this->declaredNames($class);
                     if ($names === null) {
                         $command = $this->app->make($class);
-                        throw_unless($command instanceof Command, InvalidArgumentException::class, sprintf('Extension "%s" registered "%s", which is not a console command.', $identifier, $class));
+                        throw_unless($command instanceof Command, InvalidArgumentException::class, sprintf('扩展 "%s" 注册了 "%s"，但它不是控制台命令。', $identifier, $class));
                         $names = [$command->getName(), ...array_filter($command->getAliases(), is_string(...))];
                     }
 
                     foreach ($names as $name) {
-                        throw_unless($name !== null && str_starts_with($name, $identifier.':'), InvalidArgumentException::class, sprintf('Extension "%s" cannot register the command "%s": its names must start with "%s:".', $identifier, $name, $identifier));
-                        throw_if($artisan->has($name), InvalidArgumentException::class, sprintf('Extension "%s" cannot register the command "%s": a command with that name already exists.', $identifier, $name));
+                        throw_unless($name !== null && str_starts_with($name, $identifier.':'), InvalidArgumentException::class, sprintf('扩展 "%s" 无法注册命令 "%s"：其名称必须以 "%s:" 开头。', $identifier, $name, $identifier));
+                        throw_if($artisan->has($name), InvalidArgumentException::class, sprintf('扩展 "%s" 无法注册命令 "%s"：同名命令已存在。', $identifier, $name));
                     }
 
                     if ($command instanceof Command) {

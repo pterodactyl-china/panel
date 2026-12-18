@@ -52,7 +52,7 @@ class ExtensionProviderLoader
             $routes = $routes instanceof RouteCollection ? clone $routes : null;
             try {
                 foreach (array_keys($manifest->requiredExtensions) as $dependency) {
-                    throw_unless(in_array($dependency, $registered, true) || isset($this->providers[$dependency]), InvalidExtensionException::class, "Required extension \"{$dependency}\" failed to load.");
+                    throw_unless(in_array($dependency, $registered, true) || isset($this->providers[$dependency]), InvalidExtensionException::class, "依赖的扩展 \"{$dependency}\" 加载失败。");
                 }
 
                 $this->registerComposerAutoloader($manifest);
@@ -116,7 +116,7 @@ class ExtensionProviderLoader
         // Declaring an autoloader class a second time is a fatal error no handler can catch,
         // so a package that shares its suffix with one already loaded is refused instead.
         $suffix = ExtensionComposerInspector::autoloaderSuffix($manifest->directory);
-        throw_if($suffix !== null && ExtensionComposerInspector::autoloaderLoaded($suffix), InvalidExtensionException::class, sprintf('Extension vendor/autoload.php declares the Composer autoloader ComposerAutoloaderInit%s, which another package already loaded. Set "config.autoloader-suffix" in the extension\'s composer.json and run composer dump-autoload.', $suffix));
+        throw_if($suffix !== null && ExtensionComposerInspector::autoloaderLoaded($suffix), InvalidExtensionException::class, sprintf('扩展 vendor/autoload.php 声明的 Composer 自动加载器 ComposerAutoloaderInit%s 已被其他包加载。请在扩展的 composer.json 中设置 "config.autoloader-suffix" 并运行 composer dump-autoload。', $suffix));
 
         $loader = require $path;
         throw_unless($loader instanceof ClassLoader, InvalidExtensionException::class, '扩展的 vendor/autoload.php 必须返回 Composer 的 ClassLoader。');
@@ -151,11 +151,11 @@ class ExtensionProviderLoader
     private function makeProvider(ExtensionManifest $manifest): ExtensionProvider
     {
         if ($manifest->provider === null || ! class_exists($manifest->provider)) {
-            throw new InvalidExtensionException("Provider class {$manifest->provider} was not found via the manifest autoload map.");
+            throw new InvalidExtensionException("通过清单自动加载映射未找到 Provider 类 {$manifest->provider}。");
         }
 
         if (! is_subclass_of($manifest->provider, ExtensionProvider::class)) {
-            throw new InvalidExtensionException("{$manifest->provider} must extend ".ExtensionProvider::class.'.');
+            throw new InvalidExtensionException("{$manifest->provider} 必须继承 ".ExtensionProvider::class.'。');
         }
 
         return new ($manifest->provider)($this->app, $manifest);

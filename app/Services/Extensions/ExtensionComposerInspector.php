@@ -54,7 +54,7 @@ final class ExtensionComposerInspector
         $warnings = [];
         $installed = $this->installed($manifest->path('vendor', 'composer', 'installed.json'));
         if ($installed['dev'] !== []) {
-            $warnings[] = sprintf('vendor/ includes development packages (%s). Run composer install --no-dev --optimize-autoloader before packing.', $this->summarize($installed['dev']));
+            $warnings[] = sprintf('vendor/ 包含开发依赖（%s）。打包前请运行 composer install --no-dev --optimize-autoloader。', $this->summarize($installed['dev']));
         }
 
         $panel = $this->panelPackages();
@@ -62,23 +62,23 @@ final class ExtensionComposerInspector
         foreach ($this->requirements($manifest->path('composer.json')) as $package => $constraint) {
             $version = $panel[$package] ?? null;
             if ($version !== null && ! rescue(fn (): bool => Semver::satisfies($version, $constraint), false, false)) {
-                $unmet[$package] = sprintf('%s %s (the panel loads %s)', $package, $constraint, $version);
+                $unmet[$package] = sprintf('%s %s（面板加载的是 %s）', $package, $constraint, $version);
             }
         }
 
         if ($unmet !== []) {
-            $warnings[] = sprintf("composer.json requires packages the panel already loads at versions it does not have, and the panel's copies are used: %s.", implode(', ', $unmet));
+            $warnings[] = sprintf('composer.json 要求的包与面板已加载的版本不匹配，将使用面板自带的版本：%s。', implode(', ', $unmet));
         }
 
         $shadowed = [];
         foreach ($installed['packages'] as $package => $version) {
             if (isset($panel[$package]) && ! isset($unmet[$package]) && $this->normalize($panel[$package]) !== $this->normalize($version)) {
-                $shadowed[] = sprintf('%s (bundled %s, panel %s)', $package, $version, $panel[$package]);
+                $shadowed[] = sprintf('%s（内置 %s，面板 %s）', $package, $version, $panel[$package]);
             }
         }
 
         if ($shadowed !== []) {
-            $warnings[] = sprintf("vendor/ bundles other versions of packages the panel already loads, and the panel's copies are used: %s.", implode(', ', $shadowed));
+            $warnings[] = sprintf('vendor/ 内置了面板已加载包的其他版本，将使用面板自带的版本：%s。', implode(', ', $shadowed));
         }
 
         return $warnings;
@@ -174,6 +174,6 @@ final class ExtensionComposerInspector
     {
         $shown = implode(', ', array_slice($names, 0, 3));
 
-        return count($names) > 3 ? sprintf('%s and %d more', $shown, count($names) - 3) : $shown;
+        return count($names) > 3 ? sprintf('%s 以及另外 %d 个', $shown, count($names) - 3) : $shown;
     }
 }

@@ -14,6 +14,13 @@ const SEND_LOGS_RETRY_MS = 5_000;
 
 const MAX_RETAINED_TRANSFER_LINES = 1_000;
 
+const stateLabels = new Map<string, string>([
+    ['offline', '离线'],
+    ['starting', '启动中'],
+    ['running', '运行中'],
+    ['stopping', '停止中'],
+]);
+
 const formatLine = (line: string, prelude = false) =>
     `${(prelude ? TERMINAL_PRELUDE : '') + line.replace(/(?:\r\n|\r|\n)$/im, '')}\u001b[0m`;
 
@@ -52,7 +59,7 @@ export const useConsoleSocketLogs = ({
 
         const handleTransferStatus = (status: string) => {
             if (normalizeTransferStatus(status) === 'failed') {
-                writeTransferLine(`${TERMINAL_PRELUDE}Transfer has failed.\u001b[0m`);
+                writeTransferLine(`${TERMINAL_PRELUDE}迁移失败。\u001b[0m`);
             }
         };
 
@@ -60,7 +67,7 @@ export const useConsoleSocketLogs = ({
             term.writeln(`${TERMINAL_PRELUDE}\u001b[1m\u001b[41m${formatLine(line)}`);
 
         const handlePowerChangeEvent = (state: string) =>
-            term.writeln(`${TERMINAL_PRELUDE}Server marked as ${state}...\u001b[0m`);
+            term.writeln(`${TERMINAL_PRELUDE}服务器状态变更为：${stateLabels.get(state) ?? state}...\u001b[0m`);
 
         const listeners = [
             [SocketEvent.STATUS, handlePowerChangeEvent],

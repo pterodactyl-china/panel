@@ -32,7 +32,7 @@ export const withImportTimeout = async <T>(promise: Promise<T>): Promise<T> => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const timer = new Promise<never>((_, reject) => {
         timeout = setTimeout(() => {
-            reject(new Error(`bundle import exceeded ${EXTENSION_IMPORT_TIMEOUT_MS}ms`));
+            reject(new Error(`扩展包导入超时（超过 ${EXTENSION_IMPORT_TIMEOUT_MS}ms）`));
         }, EXTENSION_IMPORT_TIMEOUT_MS);
     });
 
@@ -103,8 +103,8 @@ const describeBootError = (cause: unknown): Error => {
     }
 
     return new Error(
-        `this extension needs an SDK export ('${match[1]}') that the panel's current frontend build does not provide - ` +
-            'update the panel, or rebuild its frontend if it is older than the installed panel version'
+        `此扩展需要面板当前前端构建未提供的 SDK 导出（'${match[1]}'）——` +
+            '请更新面板，或如果前端构建早于已安装的面板版本，请重新构建前端。'
     );
 };
 
@@ -117,7 +117,7 @@ const parseExtensionDefinition = <T extends object>(module: T, theme: boolean): 
     }
 
     if (!definition || !('setup' in definition) || !(definition.setup instanceof Function)) {
-        throw new Error('bundle has no default export with a setup() function');
+        throw new Error('扩展包没有包含 setup() 函数的默认导出。');
     }
 
     return definition as ExtensionDefinition;
@@ -147,7 +147,7 @@ async function bootExtension(entry: SiteExtensionEntry): Promise<void> {
 
         if (isThenable(setupResult)) {
             void Promise.resolve(setupResult).catch(() => {});
-            throw new Error('setup() must register synchronously and must not return a promise');
+            throw new Error('setup() 必须同步注册，且不能返回 Promise。');
         }
 
         commitExtensionRegistryBatch(entry.id, batch);

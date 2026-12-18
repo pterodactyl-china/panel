@@ -95,8 +95,8 @@ final readonly class ExtensionHeadTag
         ]);
 
         $unknown = array_diff(array_keys($entry), ['tag', ...self::ATTRIBUTES[$tag]]);
-        throw_if($unknown !== [], InvalidArgumentException::class, sprintf('Head tag <%s> does not support the "%s" attribute.', $tag, reset($unknown)));
-        throw_if($validator->fails(), InvalidArgumentException::class, sprintf('Invalid <%s> head tag: %s', $tag, $validator->errors()->first()));
+        throw_if($unknown !== [], InvalidArgumentException::class, sprintf('head 标签 <%s> 不支持 "%s" 属性。', $tag, reset($unknown)));
+        throw_if($validator->fails(), InvalidArgumentException::class, sprintf('无效的 <%s> head 标签：%s', $tag, $validator->errors()->first()));
 
         $validated = $validator->safe();
         $attributes = [];
@@ -106,7 +106,7 @@ final readonly class ExtensionHeadTag
             }
         }
 
-        throw_if(in_array(mb_strtolower($attributes['name'] ?? ''), self::RESERVED_META_NAMES, true), InvalidArgumentException::class, sprintf('The "%s" meta tag is managed by the panel.', $attributes['name'] ?? ''));
+        throw_if(in_array(mb_strtolower($attributes['name'] ?? ''), self::RESERVED_META_NAMES, true), InvalidArgumentException::class, sprintf('meta 标签 "%s" 由面板管理。', $attributes['name'] ?? ''));
 
         return new self($tag, $attributes);
     }

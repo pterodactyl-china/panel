@@ -54,11 +54,11 @@ final readonly class ExtensionPackageFiles
         foreach ($finder as $file) {
             $relative = str_replace('\\', '/', $file->getRelativePathname());
             $problem = match (true) {
-                $file->isLink() => 'a symbolic link',
-                ! $file->isDir() && ! $file->isFile() => 'not a regular file',
+                $file->isLink() => '符号链接',
+                ! $file->isDir() && ! $file->isFile() => '非普通文件',
                 default => null,
             };
-            throw_if($problem !== null, InvalidExtensionException::class, "Extension package file {$relative} is {$problem}; packages installed from a directory may only contain regular files.");
+            throw_if($problem !== null, InvalidExtensionException::class, "扩展安装包文件 {$relative} 是{$problem}；从目录安装的包只能包含普通文件。");
 
             $path = $to.DIRECTORY_SEPARATOR.$file->getRelativePathname();
             if ($file->isDir()) {

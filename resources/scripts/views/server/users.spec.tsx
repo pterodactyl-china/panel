@@ -121,7 +121,7 @@ describe('server.subusers', () => {
             body: undefined,
         });
         expect(success).toHaveBeenCalledWith('子用户已移除', {
-            description: 'sam@example.test no longer has access to this server.',
+            description: 'sam@example.test 已无法访问此服务器。',
         });
     });
 

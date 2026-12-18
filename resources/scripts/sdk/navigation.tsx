@@ -65,7 +65,7 @@ export function resolvePanelDestination(destination: PanelDestination): Resolved
         const screen = findExtensionScreen(destination.extension, destination.screen);
 
         if (!screen) {
-            throw new Error(`Unknown extension screen "${destination.extension}:${destination.screen}".`);
+            throw new Error(`未知扩展页面 "${destination.extension}:${destination.screen}"。`);
         }
 
         path = `${SCREEN_ROOTS[screen.parent ?? screen.area]}/${screen.path}`;

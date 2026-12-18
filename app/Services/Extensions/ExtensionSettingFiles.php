@@ -88,7 +88,7 @@ class ExtensionSettingFiles
 
         $mime = $this->detect($bytes);
         if ($mime === null || ! in_array($mime, $mimes, true)) {
-            $this->reject(sprintf('Unsupported file type. Allowed: %s.', implode(', ', $mimes)));
+            $this->reject(sprintf('不支持的文件类型。允许的类型：%s。', implode(', ', $mimes)));
         }
 
         $this->assertContent($mime, $bytes);

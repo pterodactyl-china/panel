@@ -143,7 +143,7 @@ describe('server.backups', () => {
 
         expect(screen.getByRole('button', { name: '删除 World' })).toBeDisabled();
         fireEvent.click(screen.getByRole('button', { name: /更多操作/ }));
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Unlock' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: '解锁' }));
 
         expect(within(await screen.findByRole('dialog')).getByText('解锁 "World"')).toBeVisible();
         expect(requests).toEqual([]);

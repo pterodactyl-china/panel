@@ -60,6 +60,22 @@ type ActionButtonProps = {
 // A failure in any other phase happened while the extension was running, not while it loaded.
 const LOAD_PHASES = new Set(['register', 'boot', 'compatibility']);
 
+const phaseLabels = new Map<string, string>([
+    ['boot', '启动'],
+    ['register', '注册'],
+    ['compatibility', '兼容性'],
+    ['manifest', '清单'],
+    ['event', '事件'],
+    ['action', '操作'],
+    ['command', '命令'],
+    ['schedule', '计划任务'],
+    ['fields', '字段'],
+    ['head', '页头标签'],
+    ['runtime', '运行时'],
+]);
+
+const phaseLabel = (phase: string): string => phaseLabels.get(phase) ?? phase;
+
 const stateBadge = (state: ExtensionState = '', errorPhase?: string | null) => {
     switch (state) {
         case 'not_registered':
@@ -579,7 +595,7 @@ function ExtensionCardDetails({ extension }: { extension: AdminExtension }) {
                     <p className='break-words text-sm text-destructive'>{extension.error}</p>
                     {extension.errored_at && (
                         <p className='mt-1 text-xs text-destructive/80'>
-                            {extension.error_phase && <>阶段 {extension.error_phase}，</>}
+                            {extension.error_phase && <>阶段 {phaseLabel(extension.error_phase)}，</>}
                             {new Date(extension.errored_at).toLocaleString()}
                         </p>
                     )}

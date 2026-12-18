@@ -108,8 +108,8 @@ test('scaffolds a child theme that starts as the theme it extends', function ():
         ->and($this->directory.'/pale/src/theme.spec.tsx')->not->toBeFile()
         ->and(File::get($this->directory.'/pale/README.md'))->not->toContain('src/theme.tsx', '{{');
 
-    $this->artisan('p:extension:make', ['id' => 'plain', '--extends' => 'aurora', '--out' => $this->directory])->expectsOutputToContain('pass it with --theme')->assertFailed();
-    $this->artisan('p:extension:make', ['id' => 'loop', '--theme' => true, '--extends' => 'loop', '--out' => $this->directory])->expectsOutputToContain('names the theme to build on')->assertFailed();
+    $this->artisan('p:extension:make', ['id' => 'plain', '--extends' => 'aurora', '--out' => $this->directory])->expectsOutputToContain('请与 --theme 一起使用')->assertFailed();
+    $this->artisan('p:extension:make', ['id' => 'loop', '--theme' => true, '--extends' => 'loop', '--out' => $this->directory])->expectsOutputToContain('指定要基于的主题')->assertFailed();
 });
 
 test('takes --css-only from the command, and only with --theme', function (): void {
@@ -118,7 +118,7 @@ test('takes --css-only from the command, and only with --theme', function (): vo
         ->and($this->directory.'/sunrise/src/theme.tsx')->not->toBeFile();
 
     $this->artisan('p:extension:make', ['id' => 'plain', '--css-only' => true, '--out' => $this->directory])
-        ->expectsOutputToContain('pass it with --theme')
+        ->expectsOutputToContain('请与 --theme 一起使用')
         ->assertFailed();
     expect($this->directory.'/plain')->not->toBeDirectory();
 });

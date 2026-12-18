@@ -120,7 +120,7 @@ describe('file field', () => {
         expect(input).toHaveAttribute('accept', 'image/png,image/webp');
         expect(container.querySelector('img')).toHaveAttribute('src', file.value);
         expect(screen.getByText('对访客可见')).toBeInTheDocument();
-        expect(screen.getByText(/image\/png, image\/webp · up to 64 KB/)).toBeInTheDocument();
+        expect(screen.getByText(/image\/png, image\/webp · 最大 64 KB/)).toBeInTheDocument();
 
         const upload = new File(['png'], 'logo.png', { type: 'image/png' });
 

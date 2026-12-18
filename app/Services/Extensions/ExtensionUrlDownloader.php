@@ -119,7 +119,7 @@ class ExtensionUrlDownloader
         throw_unless(
             $token->hasBeenIssuedBy($issuer) && $token->isPermittedFor($audience),
             InvalidExtensionException::class,
-            'This signed URL is not an extension install URL.',
+            '此签名链接不是扩展安装链接。',
         );
         // A token without an expiry never reports itself as expired, so one is required.
         throw_if(

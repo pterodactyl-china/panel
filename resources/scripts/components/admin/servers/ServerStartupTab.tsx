@@ -132,7 +132,7 @@ const EggSelector = ({
                   label: `${label} (${value})`,
               })),
               ...(hasPresetImages && !Object.values(dockerImages).includes(image)
-                  ? [{ value: image, label: `${image} (custom)` }]
+                  ? [{ value: image, label: `${image}（自定义）` }]
                   : []),
           ]
         : [];

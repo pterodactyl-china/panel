@@ -13,7 +13,7 @@ type ConfirmationProps = Omit<RenderDialogProps, 'children'> & {
 };
 
 export default function ConfirmationDialog({
-    confirm = 'Okay',
+    confirm = '确定',
     pending = false,
     children,
     onConfirmed,

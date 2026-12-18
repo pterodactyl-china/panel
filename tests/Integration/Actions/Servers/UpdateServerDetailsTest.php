@@ -117,7 +117,7 @@ test('extension values must come from a request that validated them', function (
     $before = $server->getAttributes();
 
     expect(fn () => $this->app->make(UpdatesServerDetails::class)->update($server, details($server, ['extensions' => ['billing' => ['plan' => 'pro']]])))
-        ->toThrow(InvalidArgumentException::class, 'must come from a request that validated them');
+        ->toThrow(InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求');
 
     expect($server->fresh()->getAttributes())->toBe($before);
 });

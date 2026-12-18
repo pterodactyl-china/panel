@@ -49,7 +49,7 @@ export default function TagsField({ tags, label, description, emptyText, exclude
                             value: String(tag.attributes.id),
                             label: `${tag.attributes.name} (${tag.attributes.slug})`,
                         })),
-                    ...newNames.map((name) => ({ value: name, label: `${name} (new)` })),
+                    ...newNames.map((name) => ({ value: name, label: `${name}（新建）` })),
                 ]}
             />
             <div className='mt-4 min-h-8'>

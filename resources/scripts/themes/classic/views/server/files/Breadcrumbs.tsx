@@ -15,7 +15,7 @@ interface Props {
 export default function Breadcrumbs({ crumbs, file, children }: Props) {
     return (
         <div className='flex grow-0 items-center text-sm text-muted-foreground overflow-x-hidden'>
-            {children || <div className='w-12' />}/<span className='px-1 text-muted-foreground'>home</span>/
+            {children || <div className='w-12' />}/<span className='px-1 text-muted-foreground'>根目录</span>/
             {crumbs.map(({ name, path, destination }) =>
                 destination ? (
                     <Fragment key={path}>

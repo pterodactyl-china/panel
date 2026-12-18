@@ -155,7 +155,7 @@ export const useBackupDownloadUrl = () =>
             const { data } = await clientGetBackupDownloadUrl(input);
 
             if (!data) {
-                throw new Error('Backup download URL response did not include data.');
+                throw new Error('备份下载链接响应未包含数据。');
             }
 
             return data.attributes.url;

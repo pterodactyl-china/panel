@@ -47,19 +47,19 @@ class ExtensionScaffolder
 
         throw_unless(preg_match(ExtensionManifest::ID_REGEX, $id), InvalidExtensionException::class, "扩展 ID \"{$id}\" 必须匹配 ".ExtensionManifest::ID_REGEX.'.');
 
-        throw_if(in_array($id, ExtensionManifest::RESERVED_IDS, true), InvalidExtensionException::class, "Extension id \"{$id}\" is reserved.");
+        throw_if(in_array($id, ExtensionManifest::RESERVED_IDS, true), InvalidExtensionException::class, "扩展 ID \"{$id}\" 已保留，不能使用。");
 
-        throw_if($cssOnly && ! $theme, InvalidExtensionException::class, '--css-only scaffolds a theme: pass it with --theme.');
+        throw_if($cssOnly && ! $theme, InvalidExtensionException::class, '--css-only 仅用于主题：请与 --theme 一起使用。');
 
-        throw_if($extends !== null && ! $theme, InvalidExtensionException::class, '--extends scaffolds a theme: pass it with --theme.');
+        throw_if($extends !== null && ! $theme, InvalidExtensionException::class, '--extends 仅用于主题：请与 --theme 一起使用。');
 
-        throw_if($extends !== null && (preg_match(ExtensionManifest::ID_REGEX, $extends) !== 1 || $extends === $id), InvalidExtensionException::class, "--extends names the theme to build on, such as \"aurora\": \"{$extends}\" is not one.");
+        throw_if($extends !== null && (preg_match(ExtensionManifest::ID_REGEX, $extends) !== 1 || $extends === $id), InvalidExtensionException::class, "--extends 指定要基于的主题，例如 \"aurora\"：\"{$extends}\" 不是有效主题。");
 
         $prefix ??= ExtensionManifest::defaultUiPrefix($id);
         throw_unless($theme || ExtensionManifest::isUsableUiPrefix($prefix), InvalidExtensionException::class, "Tailwind 前缀 \"{$prefix}\" 必须匹配 ".ExtensionManifest::UI_PREFIX_REGEX.'，且不能是 Tailwind 变体、主题命名空间或面板名称。');
 
         $target = mb_rtrim($outDir ?? config()->string('extensions.directory'), '/\\').DIRECTORY_SEPARATOR.$id;
-        throw_if(is_dir($target) && ! $force, InvalidExtensionException::class, "{$target} already exists - pass --force to overwrite it.");
+        throw_if(is_dir($target) && ! $force, InvalidExtensionException::class, "{$target} 已存在——请传入 --force 覆盖。");
 
         File::deleteDirectory($target);
         File::ensureDirectoryExists($target);
@@ -322,7 +322,7 @@ class ExtensionScaffolder
     private function stubContents(string $stub): string
     {
         $contents = file_get_contents(__DIR__.'/stubs/'.$stub);
-        throw_if($contents === false, InvalidExtensionException::class, "Unable to read extension scaffold stub [{$stub}].");
+        throw_if($contents === false, InvalidExtensionException::class, "无法读取扩展脚手架模板 [{$stub}]。");
 
         return $contents;
     }

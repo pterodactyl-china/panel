@@ -259,7 +259,7 @@ test('environment values must be scalars', function (array $environment) {
 ]);
 test('extension values must come from a request that validated them', function () {
     expect(fn () => getService()->create(directInput($this, ['extensions' => ['billing' => ['plan' => 'pro']]])))
-        ->toThrow(InvalidArgumentException::class, 'must come from a request that validated them');
+        ->toThrow(InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求');
 
     $this->assertDatabaseMissing('servers', ['name' => 'Direct Server']);
 });

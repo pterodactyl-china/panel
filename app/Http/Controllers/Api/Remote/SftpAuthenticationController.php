@@ -41,7 +41,7 @@ class SftpAuthenticationController extends Controller
     public function __invoke(SftpAuthenticationFormRequest $request): JsonResponse
     {
         $connection = $this->parseUsername($request->safe()->string('username')->toString());
-        throw_if(empty($connection['server']), BadRequestHttpException::class, 'No valid server identifier was included in the request.');
+        throw_if(empty($connection['server']), BadRequestHttpException::class, '请求中未包含有效的服务器标识符。');
 
         $server = $this->getServer($request, $connection['server']);
 

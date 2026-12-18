@@ -172,15 +172,15 @@ test('doctor and pack warn about the Composer packages an extension bundles with
     ], JSON_THROW_ON_ERROR));
 
     $this->artisan('p:extension:doctor', ['path' => $this->directory])
-        ->expectsOutputToContain('vendor/ includes development packages (phpunit/phpunit)')
-        ->expectsOutputToContain('laravel/framework ^99.0 (the panel loads')
-        ->expectsOutputToContain("guzzlehttp/guzzle (bundled 1.0.0, panel {$guzzle})")
+        ->expectsOutputToContain('vendor/ 包含开发依赖（phpunit/phpunit）')
+        ->expectsOutputToContain('laravel/framework ^99.0（面板加载的是 ')
+        ->expectsOutputToContain("guzzlehttp/guzzle（内置 1.0.0，面板 {$guzzle}）")
         ->doesntExpectOutputToContain('acme/ledger')
         ->assertSuccessful();
 
     $archive = $this->directory.'/probe.pteroext';
     $this->artisan('p:extension:pack', ['path' => $this->directory, '--output' => $archive])
-        ->expectsOutputToContain('vendor/ includes development packages (phpunit/phpunit)')
+        ->expectsOutputToContain('vendor/ 包含开发依赖（phpunit/phpunit）')
         ->assertSuccessful();
     $zip = new ZipArchive;
     expect($zip->open($archive))->toBeTrue();

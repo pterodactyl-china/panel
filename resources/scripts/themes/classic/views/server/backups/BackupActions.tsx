@@ -101,7 +101,7 @@ export default function BackupActions({ model, backup }: { model: BackupListMode
                         )}
                         {permissions.delete && (
                             <DropdownMenuItem onClick={onLockToggle} icon={backup.locked ? Unlock : Lock}>
-                                {backup.locked ? 'Unlock' : 'Lock'}
+                                {backup.locked ? '解锁' : '锁定'}
                             </DropdownMenuItem>
                         )}
                     </RowActionsMenu>

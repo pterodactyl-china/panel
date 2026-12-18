@@ -148,7 +148,7 @@ describe('extensions/loader', () => {
         await loader.loadExtensions(vi.fn(async () => ({})));
 
         expect(registry.getExtensionStates()).toEqual([
-            { id: 'empty', status: 'failed', error: 'boot: bundle has no default export with a setup() function' },
+            { id: 'empty', status: 'failed', error: 'boot: 扩展包没有包含 setup() 函数的默认导出。' },
         ]);
     });
 
@@ -201,7 +201,7 @@ describe('extensions/loader', () => {
             {
                 id: 'async',
                 status: 'failed',
-                error: 'boot: setup() must register synchronously and must not return a promise',
+                error: 'boot: setup() 必须同步注册，且不能返回 Promise。',
             },
         ]);
     });
@@ -225,7 +225,7 @@ describe('extensions/loader', () => {
             {
                 id: 'invalid',
                 status: 'failed',
-                error: expect.stringContaining('Unknown slot'),
+                error: expect.stringContaining('未知插槽'),
             },
         ]);
     });
@@ -243,7 +243,7 @@ describe('extensions/loader', () => {
             {
                 id: 'hung',
                 status: 'failed',
-                error: `boot: bundle import exceeded ${loader.EXTENSION_IMPORT_TIMEOUT_MS}ms`,
+                error: `boot: 扩展包导入超时（超过 ${loader.EXTENSION_IMPORT_TIMEOUT_MS}ms）`,
             },
         ]);
         expect(loader.canRetryExtension('hung')).toBe(true);
@@ -372,7 +372,7 @@ describe('declared view overrides', () => {
         }));
         expect(registry.getSlotComponents('dashboard.before')).toHaveLength(0);
         expect(registry.getViewOverride('views', 'dashboard.serverCard')).toBeUndefined();
-        expect(registry.getExtensionStates()[0].error).toContain('Missing implementation');
+        expect(registry.getExtensionStates()[0].error).toContain('缺少实现');
     });
     it('rejects undeclared duplicate and invalid overrides', async () => {
         const registry = await import('./registry');
@@ -384,15 +384,13 @@ describe('declared view overrides', () => {
             'ui.views'
         );
         expect(() => registry.registerViewOverride('views', 'dashboard.serverCard', {} as never, batch)).toThrow(
-            'Invalid implementation'
+            '实现无效'
         );
         registry.registerViewOverride('views', 'dashboard.serverCard', Component, batch);
-        expect(() => registry.registerViewOverride('views', 'dashboard.serverCard', Component, batch)).toThrow(
-            'Duplicate'
-        );
+        expect(() => registry.registerViewOverride('views', 'dashboard.serverCard', Component, batch)).toThrow('重复');
         registry.abortExtensionRegistryBatch(batch);
         expect(() => registry.registerViewOverride('views', 'dashboard.serverCard', Component, batch)).toThrow(
-            'closed'
+            '已关闭'
         );
     });
     it('rejects malformed view names in the manifest', async () => {
@@ -406,6 +404,8 @@ describe('declared view overrides', () => {
 
         await loader.loadExtensions(importer);
         expect(importer).toHaveBeenCalledExactlyOnceWith('/healthy.js');
-        expect(registry.getExtensionStates().find((state) => state.id === 'bad')?.error).toContain('view name');
+        expect(registry.getExtensionStates().find((state) => state.id === 'bad')?.error).toContain(
+            '视图名称无效或重复'
+        );
     });
 });

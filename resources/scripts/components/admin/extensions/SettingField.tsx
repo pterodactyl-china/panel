@@ -227,7 +227,7 @@ function FileControl({ field, file }: { field: AdminExtensionSettingField; file?
     const accept = field.constraints?.accept ?? [];
     const maxKilobytes = field.constraints?.max_kilobytes;
     const isImage = accept.every((type) => type.startsWith('image/'));
-    const limits = [accept.length > 0 ? accept.join(', ') : null, maxKilobytes ? `up to ${maxKilobytes} KB` : null]
+    const limits = [accept.length > 0 ? accept.join(', ') : null, maxKilobytes ? `最大 ${maxKilobytes} KB` : null]
         .filter(Boolean)
         .join(' · ');
 

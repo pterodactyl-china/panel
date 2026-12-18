@@ -64,12 +64,12 @@ final class ExtensionActionDecorators
         throw_unless(
             str_starts_with($contract, self::CONTRACT_NAMESPACE) && interface_exists($contract) && $this->app->bound($contract) && ! $this->app->isShared($contract),
             InvalidArgumentException::class,
-            sprintf('Extension "%s" can only wrap action contracts under %s that the panel binds per caller; "%s" is not one.', $identifier, self::CONTRACT_NAMESPACE, $contract),
+            sprintf('扩展 "%s" 只能包装由面板按调用方绑定的 %s 下的操作契约；"%s" 不是其中之一。', $identifier, self::CONTRACT_NAMESPACE, $contract),
         );
         throw_if(
             array_any(self::PROTECTED_NAMESPACES, fn (string $namespace): bool => str_starts_with(mb_strtolower($contract), mb_strtolower($namespace))),
             InvalidArgumentException::class,
-            sprintf('Extension "%s" cannot wrap "%s": the actions that manage extensions and themes are never wrapped.', $identifier, $contract),
+            sprintf('扩展 "%s" 无法包装 "%s"：管理扩展和主题的操作永远不会被包装。', $identifier, $contract),
         );
 
         $this->decorators[$contract][] = ['identifier' => $identifier, 'decorator' => $decorator, 'registration' => $registration];
@@ -113,7 +113,7 @@ final class ExtensionActionDecorators
 
             try {
                 $decorated = $entry['decorator']($action);
-                throw_unless($decorated instanceof $contract, UnexpectedValueException::class, sprintf('The decorator for %s must return an implementation of that contract.', $contract));
+                throw_unless($decorated instanceof $contract, UnexpectedValueException::class, sprintf('%s 的装饰器必须返回该契约的实现。', $contract));
                 $action = $decorated;
             } catch (Throwable $throwable) {
                 $this->extensions->recordFailure($entry['identifier'], $throwable->getMessage(), $throwable, 'action');

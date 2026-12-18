@@ -39,7 +39,7 @@ final readonly class ValidatedExtensionValues
      */
     public static function of(mixed $value): self
     {
-        throw_unless($value === null || $value instanceof self, InvalidArgumentException::class, 'Extension field values must come from a request that validated them.');
+        throw_unless($value === null || $value instanceof self, InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求。');
 
         return $value ?? self::none();
     }

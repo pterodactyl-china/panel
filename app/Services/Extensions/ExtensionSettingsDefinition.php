@@ -49,7 +49,7 @@ class ExtensionSettingsDefinition implements ManagesExtensionSettings
     {
         $definition = $this->definitions[$key] ?? null;
         if ($definition === null) {
-            throw new InvalidArgumentException(sprintf('Unknown extension setting "%s".', $key));
+            throw new InvalidArgumentException(sprintf('未知的扩展设置 "%s"。', $key));
         }
 
         if ($definition->isFile()) {
@@ -161,8 +161,8 @@ class ExtensionSettingsDefinition implements ManagesExtensionSettings
     public function replaceFile(string $input, ?string $name): ?string
     {
         $definition = $this->fileField($input);
-        throw_unless($definition instanceof ExtensionSettingDefinition, InvalidArgumentException::class, sprintf('Extension setting "%s" is not a file setting.', $input));
-        throw_if($name !== null && ExtensionSettingValueGuard::fileReference($name) === null, InvalidArgumentException::class, 'Invalid stored file name.');
+        throw_unless($definition instanceof ExtensionSettingDefinition, InvalidArgumentException::class, sprintf('扩展设置 "%s" 不是文件设置项。', $input));
+        throw_if($name !== null && ExtensionSettingValueGuard::fileReference($name) === null, InvalidArgumentException::class, '无效的已存储文件名。');
 
         $previous = $this->storedFile($definition);
         if ($name === null) {

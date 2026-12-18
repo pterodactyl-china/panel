@@ -138,7 +138,7 @@ test('a broken decorator is recorded and the core action stays resolvable', func
     expect($this->failures)->toBe([['dns', $message, 'action']]);
 })->with([
     'throws' => [fn (): never => throw new RuntimeException('decorator failed'), 'decorator failed'],
-    'returns another type' => [fn (): Server => new Server, 'The decorator for '.DeletesServers::class.' must return an implementation of that contract.'],
+    'returns another type' => [fn (): Server => new Server, DeletesServers::class.' 的装饰器必须返回该契约的实现。'],
 ]);
 
 test('exceptions of a wrapper and of the core action reach the caller unchanged', function (): void {
@@ -159,7 +159,7 @@ test('exceptions of a wrapper and of the core action reach the caller unchanged'
 
 test('only bound panel contracts can be wrapped', function (string $contract): void {
     extensions('dns');
-    expect(fn () => provider('dns')->wrap($contract, fn ($inner) => $inner))->toThrow(InvalidArgumentException::class, 'can only wrap action contracts');
+    expect(fn () => provider('dns')->wrap($contract, fn ($inner) => $inner))->toThrow(InvalidArgumentException::class, '只能包装由面板按调用方绑定的');
 })->with([
     'a concrete action' => [CoreDeleter::class],
     'a framework contract' => [\Illuminate\Contracts\Cache\Repository::class],
@@ -171,7 +171,7 @@ test('only bound panel contracts can be wrapped', function (string $contract): v
 
 test('the actions that manage extensions and themes cannot be wrapped and keep resolving to core', function (string $contract, string $implementation): void {
     extensions('dns');
-    expect(fn () => provider('dns')->wrap($contract, fn (object $inner): object => $inner))->toThrow(InvalidArgumentException::class, 'cannot wrap "'.$contract.'"');
+    expect(fn () => provider('dns')->wrap($contract, fn (object $inner): object => $inner))->toThrow(InvalidArgumentException::class, '无法包装 "'.$contract.'"');
 
     // A differently cased name is the same interface to PHP and is refused as well.
     expect(fn () => provider('dns')->wrap(mb_strtolower($contract), fn (object $inner): object => $inner))->toThrow(InvalidArgumentException::class);
@@ -194,7 +194,7 @@ test('a provider asking to wrap an extension lifecycle action fails to boot and 
     $provider->wrap(DeletesServers::class, fn (DeletesServers $inner): DeletesServers => new RecordingDeleter($inner));
     $provider->wrap(SetsExtensionEnabled::class, fn (SetsExtensionEnabled $inner): SetsExtensionEnabled => $inner);
 
-    expect(fn () => $provider->commitRegistration())->toThrow(InvalidArgumentException::class, 'cannot wrap');
+    expect(fn () => $provider->commitRegistration())->toThrow(InvalidArgumentException::class, '无法包装');
     expect($this->app->make(DeletesServers::class))->toBeInstanceOf(CoreDeleter::class);
     expect($this->app->make(SetsExtensionEnabled::class))->toBeInstanceOf(SetExtensionEnabled::class);
 });
@@ -230,14 +230,14 @@ test('extension commands carry the extension id and never replace an existing co
     expect($commands['migrate'])->toBeInstanceOf(MigrateCommand::class);
     expect($commands['queue:work'])->toBeInstanceOf(WorkCommand::class);
     expect($this->failures)->toBe([
-        ['probe', 'Extension "probe" cannot register the command "cleanup": its names must start with "probe:".', 'command'],
-        ['probe', 'Extension "probe" cannot register the command "migrate": its names must start with "probe:".', 'command'],
-        ['queue', 'Extension "queue" cannot register the command "queue:work": a command with that name already exists.', 'command'],
+        ['probe', '扩展 "probe" 无法注册命令 "cleanup"：其名称必须以 "probe:" 开头。', 'command'],
+        ['probe', '扩展 "probe" 无法注册命令 "migrate"：其名称必须以 "probe:" 开头。', 'command'],
+        ['queue', '扩展 "queue" 无法注册命令 "queue:work"：同名命令已存在。', 'command'],
     ]);
 });
 
 test('only console commands can be registered', function (): void {
-    expect(fn () => provider('probe')->consoleCommands([Server::class]))->toThrow(InvalidArgumentException::class, 'is not a console command');
+    expect(fn () => provider('probe')->consoleCommands([Server::class]))->toThrow(InvalidArgumentException::class, '不是控制台命令');
 });
 
 test('scheduled tasks run only while the extension is available and failures are attributed', function (): void {
@@ -370,8 +370,8 @@ test('a single claimed prefix can be mounted and undeclared prefixes are refused
 
     expect(Route::has('extensions.redirect.root.r.go'))->toBeTrue();
     expect(Route::has('extensions.redirect.root.go.go'))->toBeFalse();
-    expect(fn () => $provider->rootRoutes($path, 'links'))->toThrow(InvalidExtensionException::class, 'does not declare the root path prefix "links"');
-    expect(fn () => provider('plain')->rootRoutes($path))->toThrow(InvalidExtensionException::class, 'declares no "routes.root" prefixes');
+    expect(fn () => $provider->rootRoutes($path, 'links'))->toThrow(InvalidExtensionException::class, '未在其清单中声明根路径前缀 "links"');
+    expect(fn () => provider('plain')->rootRoutes($path))->toThrow(InvalidExtensionException::class, '未在其清单中声明任何 "routes.root" 前缀');
 });
 
 test('route binders and patterns declared in a staged route file reach the panel router', function (): void {

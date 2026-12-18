@@ -35,8 +35,8 @@ return [
         'ask_password_tip' => '如果您想使用通过电子邮件发送给用户的随机密码创建一个帐户，请重新运行此命令 (CTRL+C) 并传递 `--no-password` 标签。',
         'ask_password_help' => '密码长度必须至少为 8 个字符，并且至少包含一个大写字母和数字。',
         '2fa_help_text' => [
-            'This command will disable 2-factor authentication for a user\'s account if it is enabled. This should only be used as an account recovery command if the user is locked out of their account.',
-            'If this is not what you wanted to do, press CTRL+C to exit this process.',
+            '如果该用户启用了两步验证，此命令将为其禁用。仅应在用户无法登录账户时作为账户恢复命令使用。',
+            '如果这不是您想要执行的操作，请按 CTRL+C 退出此流程。',
         ],
         '2fa_disabled' => '已为 :email 禁用动态口令认证。',
     ],

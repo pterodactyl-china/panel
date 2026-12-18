@@ -53,7 +53,7 @@ const transferNodeGroups = (
             .filter((node) => node.id !== currentNodeId)
             .map((node) => ({
                 value: node.id,
-                label: acceptsEgg(node.id) ? node.name : `${node.name} (does not accept this egg)`,
+                label: acceptsEgg(node.id) ? node.name : `${node.name}（不接受此预设）`,
             }));
         const { long, short } = location.attributes;
 

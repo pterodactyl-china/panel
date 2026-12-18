@@ -220,7 +220,7 @@ function ServerManageContent({ server }: Props) {
             <ManageActionCard
                 title='转移服务器'
                 alert={
-                    activeTransfer ? undefined : { type: 'warning', title: 'Warning!', message: '此功能可能存在缺陷。' }
+                    activeTransfer ? undefined : { type: 'warning', title: '警告！', message: '此功能可能存在缺陷。' }
                 }
                 description={
                     activeTransfer ? '此服务器正在转移到其他节点。' : '将此服务器转移到连接到本面板的其他节点。'

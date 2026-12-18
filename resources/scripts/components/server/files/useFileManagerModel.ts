@@ -202,7 +202,7 @@ export default function useFileManagerModel(): FileManagerModel {
                 const entry = entries.find((entry) => entry.name === name);
 
                 if (!entry?.openable) {
-                    throw new Error(`"${name}" cannot be opened.`);
+                    throw new Error(`“${name}”无法打开。`);
                 }
 
                 await (entry.kind === 'directory'

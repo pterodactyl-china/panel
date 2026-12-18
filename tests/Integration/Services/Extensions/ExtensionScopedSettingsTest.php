@@ -98,5 +98,5 @@ test('field values are a scope of their own and need a model', function (): void
     expect($settings->for($user)->all())->toBe([]);
     expect($settings->fields($user)->all())->toBe(['plan' => 'pro']);
     expect(ExtensionSetting::query()->where('extension', 'fields-scope')->value('scope'))->toBe('fields:user:'.$user->id);
-    expect(fn (): ExtensionSettings => new ExtensionSettings('fields-scope', fields: true))->toThrow(InvalidArgumentException::class, 'Field values belong to a model.');
+    expect(fn (): ExtensionSettings => new ExtensionSettings('fields-scope', fields: true))->toThrow(InvalidArgumentException::class, '字段值必须属于某个模型。');
 });

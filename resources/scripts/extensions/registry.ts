@@ -557,17 +557,17 @@ function normalizeScreenPath(path: string): string {
     const normalized = path.replace(/\/+$/, '');
 
     if (!/^[a-z][a-z0-9-]*(?:\/(?:[a-z][a-z0-9-]*|\$[a-zA-Z][a-zA-Z0-9_]*))*$/.test(normalized)) {
-        throw new Error(`Invalid screen path "${path}"`);
+        throw new Error(`无效的页面路径 "${path}"。`);
     }
 
     const parameters = normalized.split('/').filter((segment) => segment.startsWith('$'));
 
     if (parameters.includes('$id')) {
-        throw new Error('The id path parameter is reserved for the panel.');
+        throw new Error('路径参数 id 为面板保留。');
     }
 
     if (new Set(parameters).size !== parameters.length) {
-        throw new Error(`Duplicate path parameter in "${path}"`);
+        throw new Error(`页面路径 "${path}" 中存在重复的参数。`);
     }
 
     return normalized;
@@ -578,7 +578,7 @@ export function resolveScreenPath(path: string, params: Record<string, string> =
         const value = params[name];
 
         if (!value) {
-            throw new Error(`Missing navigation parameter "${name}".`);
+            throw new Error(`缺少导航参数 "${name}"。`);
         }
 
         return encodeURIComponent(value);
@@ -621,13 +621,13 @@ function assertViewNames(entry: SiteExtensionEntry): void {
     const names = entry.views ?? [];
 
     if (new Set(names).size !== names.length || names.some((name) => !VIEW_NAME.test(name))) {
-        throw new Error('Invalid or duplicate view name.');
+        throw new Error('视图名称无效或重复。');
     }
 }
 
 function assertScreenParent(screen: ExtensionScreenDefinition): void {
     if (screen.parent && (screen.area !== 'admin' || !SCREEN_PARENTS.includes(screen.parent))) {
-        throw new Error(`Invalid screen parent "${screen.parent}"`);
+        throw new Error(`无效的页面父级 "${screen.parent}"。`);
     }
 }
 
@@ -636,13 +636,13 @@ function assertNoCoreCollision(screen: ExtensionScreenDefinition, path: string, 
     const reserved = screen.parent ? (rules.resourcePaths[screen.parent] ?? []) : rules.corePaths[screen.area];
 
     if (reserved.some((core) => core.replace(/^\//, '').split('/')[0] === first)) {
-        throw new Error(`screen "${path}" collides with core in ${screen.area}`);
+        throw new Error(`页面 "${path}" 与 ${screen.area} 中的核心路由冲突。`);
     }
 }
 
 function assertEggRulesInServerArea(screen: ExtensionScreenDefinition): void {
     if (screen.area !== 'server' && (screen.when?.eggFeatures || screen.when?.eggTags)) {
-        throw new Error(`screen "${screen.id}" declares egg rules outside the server area`);
+        throw new Error(`页面 "${screen.id}" 在服务器区域之外声明了预设规则。`);
     }
 }
 
@@ -659,12 +659,12 @@ function prepareScreen(
     rules: ScreenRules
 ): ExtensionScreenRegistration {
     if (!/^[a-z][a-z0-9-]*$/.test(screen.id) || ids.has(screen.id)) {
-        throw new Error(`Invalid or duplicate screen id "${screen.id}"`);
+        throw new Error(`页面 ID "${screen.id}" 无效或重复。`);
     }
 
     ids.add(screen.id);
     if (!Object.hasOwn(rules.corePaths, screen.area)) {
-        throw new Error(`Invalid screen area "${screen.area}"`);
+        throw new Error(`页面区域 "${screen.area}" 无效。`);
     }
 
     const path = normalizeScreenPath(screen.path);
@@ -681,7 +681,7 @@ function prepareScreen(
     const owner = rules.claimed.get(key) ?? paths.get(key);
 
     if (owner) {
-        throw new Error(`screen "${path}" collides with extension "${owner}"`);
+        throw new Error(`页面 "${path}" 与扩展 "${owner}" 冲突。`);
     }
 
     paths.set(key, entry.id);
@@ -748,7 +748,7 @@ export function prepareExtensions(
 
 function assertBatchOpen(batch: ExtensionRegistryBatch): void {
     if (batch.closed) {
-        throw new Error('Extension registration batch is closed.');
+        throw new Error('扩展注册批次已关闭。');
     }
 }
 
@@ -783,17 +783,17 @@ function assertBatchComplete(extensionId: string, batch: ExtensionRegistryBatch)
         const staged = batch.screens.get(screen.id);
 
         if (!staged) {
-            throw new Error(`Missing implementation for screen "${screen.id}"`);
+            throw new Error(`页面 "${screen.id}" 缺少实现。`);
         }
 
         if (screen.when?.runtime && !staged.options.visible) {
-            throw new Error(`Missing visibility predicate for screen "${screen.id}"`);
+            throw new Error(`页面 "${screen.id}" 缺少可见性判断函数。`);
         }
     }
 
     for (const name of entries?.find((entry) => entry.id === extensionId)?.views ?? []) {
         if (!batch.views.has(name)) {
-            throw new Error(`Missing implementation for view "${name}"`);
+            throw new Error(`视图 "${name}" 缺少实现。`);
         }
     }
 }
@@ -853,15 +853,15 @@ export function registerViewOverride(
 ): void {
     assertBatchOpen(batch);
     if (!entries?.find((entry) => entry.id === extensionId)?.views?.includes(name)) {
-        throw new Error(`View "${name}" must be declared in this extension's ui.views.`);
+        throw new Error(`视图 "${name}" 必须在此扩展的 ui.views 中声明。`);
     }
 
     if (batch.views.has(name)) {
-        throw new Error(`Duplicate implementation for view "${name}".`);
+        throw new Error(`视图 "${name}" 存在重复实现。`);
     }
 
     if (!isViewComponent(override) && !('load' in override && override.load instanceof Function)) {
-        throw new Error(`Invalid implementation for view "${name}". Use a component or a lazy importer.`);
+        throw new Error(`视图 "${name}" 的实现无效。请使用组件或懒加载导入函数。`);
     }
 
     batch.views.set(name, override);
@@ -879,7 +879,7 @@ export function registerSlotComponent(
     batch: ExtensionRegistryBatch
 ): void {
     if (!SLOT_NAMES.includes(name)) {
-        throw new Error(`Unknown slot "${name}"`);
+        throw new Error(`未知插槽 "${name}"。`);
     }
 
     assertBatchOpen(batch);
@@ -901,7 +901,7 @@ export function mountSlotComponents(
         const slot = SLOT_NAMES.find((candidate) => candidate === name);
 
         if (!slot) {
-            throw new Error(`Unknown slot "${name}"`);
+            throw new Error(`未知插槽 "${name}"。`);
         }
 
         if (component) {
@@ -933,15 +933,15 @@ export function registerExtensionTableColumn(
 ): void {
     assertBatchOpen(batch);
     if (!['admin.nodes', 'admin.servers', 'admin.eggs'].includes(column.name)) {
-        throw new Error(`Unknown extension table "${column.name}".`);
+        throw new Error(`未知的扩展表格 "${column.name}"。`);
     }
 
     if (!/^[a-z][a-z0-9-]{0,47}$/.test(column.id) || !column.label.trim()) {
-        throw new Error('Table columns require a valid id and label.');
+        throw new Error('表格列需要有效的 id 和 label。');
     }
 
     if (batch.columns.some((existing) => existing.name === column.name && existing.id === column.id)) {
-        throw new Error(`Duplicate table column "${column.id}".`);
+        throw new Error(`表格列 "${column.id}" 重复。`);
     }
 
     batch.columns.push(Object.freeze({ ...column }));
@@ -954,15 +954,15 @@ export function getExtensionTableColumns(name: ExtensionTableName): readonly Ext
 export function registerFormExtension(registration: FormExtensionRegistration, batch: ExtensionRegistryBatch): void {
     assertBatchOpen(batch);
     if (!EXTENSION_FORM_NAMES.includes(registration.form)) {
-        throw new Error(`Unknown form "${registration.form}".`);
+        throw new Error(`未知表单 "${registration.form}"。`);
     }
 
     if (!isViewComponent(registration.component)) {
-        throw new Error(`The "${registration.form}" form needs a component.`);
+        throw new Error(`表单 "${registration.form}" 需要一个组件。`);
     }
 
     if (batch.forms.some((existing) => existing.form === registration.form)) {
-        throw new Error(`Duplicate component for the "${registration.form}" form.`);
+        throw new Error(`表单 "${registration.form}" 重复注册了组件。`);
     }
 
     batch.forms.push(Object.freeze({ ...registration }));
@@ -987,21 +987,21 @@ export function registerScreen(
     const screen = findExtensionScreen(extensionId, id);
 
     if (!screen) {
-        throw new Error(`Undeclared screen "${id}"`);
+        throw new Error(`未声明的页面 "${id}"。`);
     }
 
     if (batch.screens.has(id)) {
-        throw new Error(`Duplicate implementation for screen "${id}"`);
+        throw new Error(`页面 "${id}" 存在重复实现。`);
     }
 
     const { visible, badge } = options;
 
     if ((visible && !(visible instanceof Function)) || (badge && !(badge instanceof Function))) {
-        throw new Error(`Screen "${id}" options must be functions.`);
+        throw new Error(`页面 "${id}" 的选项必须是函数。`);
     }
 
     if (visible && !screen.when?.runtime) {
-        throw new Error(`Screen "${id}" must declare "when": { "runtime": true } to register a visibility predicate.`);
+        throw new Error(`页面 "${id}" 必须声明 "when": { "runtime": true } 才能注册可见性判断函数。`);
     }
 
     batch.screens.set(id, { importer: component, options: Object.freeze({ visible, badge }) });

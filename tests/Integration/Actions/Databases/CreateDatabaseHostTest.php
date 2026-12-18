@@ -103,5 +103,5 @@ test('a host that refuses the connection is not saved', function (): void {
 
 test('extension field values that no request validated are refused', function (): void {
     expect(fn () => $this->app->make(CreatesDatabaseHosts::class)->create(host(['extensions' => ['billing' => ['plan' => 'pro']]])))
-        ->toThrow(InvalidArgumentException::class, 'must come from a request that validated them');
+        ->toThrow(InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求');
 });

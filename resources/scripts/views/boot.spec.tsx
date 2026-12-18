@@ -119,7 +119,7 @@ describe('bootTheme', () => {
 
         expect(layerIds('app.search')).toEqual(['classic']);
         expect(extensions.getExtensionStates()).toEqual([
-            { id: 'aurora', status: 'failed', error: expect.stringContaining('exceeded 15000ms') },
+            { id: 'aurora', status: 'failed', error: expect.stringContaining('超过 15000ms') },
         ]);
         render(<boot.ThemeFailureNotice />);
         expect(toastError).toHaveBeenCalledWith(

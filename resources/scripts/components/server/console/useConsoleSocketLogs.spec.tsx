@@ -86,7 +86,7 @@ describe('useConsoleSocketLogs', () => {
         expect(send).toHaveBeenCalledTimes(2);
         expect(screen.lines).toEqual([
             expect.stringContaining('Streaming archive to destination...'),
-            expect.stringContaining('Transfer has failed.'),
+            expect.stringContaining('迁移失败。'),
             expect.stringContaining('history line'),
         ]);
     });

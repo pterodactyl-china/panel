@@ -175,7 +175,7 @@ function useBackupListModel(): BackupListModel {
                 withBackup(backupUuid, async (backup) => {
                     await restoreBackup(restoreServerBackupInput(uuid, backup, truncate));
                     toast.success('备份恢复已开始', {
-                        description: `${backup.attributes.name} is being restored.`,
+                        description: `${backup.attributes.name} 正在恢复。`,
                     });
                 }),
             toggleLock: (backupUuid: string) =>

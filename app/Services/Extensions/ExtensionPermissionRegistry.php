@@ -32,7 +32,7 @@ class ExtensionPermissionRegistry
      */
     public function register(string $identifier, string $description, array $keys): void
     {
-        throw_if($keys === [], InvalidArgumentException::class, sprintf('Extension "%s" must register at least one permission.', $identifier));
+        throw_if($keys === [], InvalidArgumentException::class, sprintf('扩展 "%s" 必须至少注册一个权限。', $identifier));
 
         foreach (array_keys($keys) as $key) {
             throw_unless(preg_match(self::KEY_REGEX, $key) === 1, InvalidArgumentException::class, sprintf('扩展权限 "%s" 必须匹配 %s。', $key, self::KEY_REGEX));

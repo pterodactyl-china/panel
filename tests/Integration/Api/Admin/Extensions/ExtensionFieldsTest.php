@@ -402,7 +402,7 @@ test('an extension that cannot read its values is left out and recorded as faili
         ->assertJsonPath('attributes.extensions', ['billing' => ['plan' => null, 'invoice_email' => null]]);
 
     // The exception's message can carry credentials, so only the log has it.
-    expect(Extension::query()->where('identifier', 'broken')->value('error'))->toBe('Reading its User fields failed with RuntimeException; the log has the details.');
+    expect(Extension::query()->where('identifier', 'broken')->value('error'))->toBe('读取其 User 字段时失败：RuntimeException；详情请查看日志。');
 
     // Every read fails the same way, and the failure is written once.
     $recorded = Extension::query()->where('identifier', 'broken')->value('updated_at');
@@ -446,11 +446,11 @@ test('the registry refuses fields it cannot run', function (string $model, strin
     expect(fn () => $this->app->make(ExtensionFieldRegistry::class)->register('billing', $model, $fields, $this->app->make(ExtensionRegistration::class)))
         ->toThrow(InvalidArgumentException::class, $message);
 })->with([
-    'a model without fields' => [ApiKey::class, BillingFields::class, 'only users, servers'],
-    'a class that is not Fields' => [User::class, User::class, 'does not extend'],
-    'values() without save()' => [User::class, ValuesOnlyFields::class, 'both values() and save()'],
-    'the model where the signed-in user was meant' => [User::class, ActorAsModelFields::class, 'ActorAsModelFields::authorize() parameter $admin is null while the User is created'],
-    'a parameter of another model' => [User::class, OtherModelFields::class, 'OtherModelFields::rules() parameter $server would receive an empty Server'],
+    'a model without fields' => [ApiKey::class, BillingFields::class, '仅支持 users、servers'],
+    'a class that is not Fields' => [User::class, User::class, '未继承'],
+    'values() without save()' => [User::class, ValuesOnlyFields::class, '必须同时实现 values() 和 save()'],
+    'the model where the signed-in user was meant' => [User::class, ActorAsModelFields::class, 'ActorAsModelFields::authorize() parameter $admin 在创建 User 时为 null'],
+    'a parameter of another model' => [User::class, OtherModelFields::class, 'OtherModelFields::rules() parameter $server 会收到空的 Server'],
 ]);
 
 test('secret fields are encrypted and masked, kept when a save sends the mask or leaves them out, and cleared when sent empty', function (): void {
@@ -545,7 +545,7 @@ test('an extension that throws while its values are validated refuses the save a
         ->assertJsonPath('errors.0.detail', 'broken 的字段无法读取，因此未保存。');
 
     expect($user->refresh()->username)->not->toBe('renamed');
-    expect(Extension::query()->where('identifier', 'broken')->value('error'))->toBe('Validating its User fields failed with RuntimeException; the log has the details.');
+    expect(Extension::query()->where('identifier', 'broken')->value('error'))->toBe('验证其 User 字段时失败：RuntimeException；详情请查看日志。');
 });
 
 test('creating a model runs the rules of every extension the signed-in user may change, sent or not', function (): void {
@@ -625,7 +625,7 @@ test('actions refuse extension values that did not come from a validated request
     $user = User::factory()->create();
 
     expect(fn () => $this->app->make(UpdatesUsers::class)->update($user, ['extensions' => ['billing' => ['plan' => 'pro']]]))
-        ->toThrow(InvalidArgumentException::class, 'must come from a request that validated them');
+        ->toThrow(InvalidArgumentException::class, '扩展字段值必须来自经过验证的请求');
 });
 
 test('documentation examples carry the extensions attribute without running extension code', function (): void {
@@ -643,7 +643,7 @@ test('an extension registers one Fields class per model', function (): void {
     $registry->register('billing', User::class, BillingFields::class, $this->app->make(ExtensionRegistration::class));
 
     expect(fn () => $registry->register('billing', User::class, RoleFields::class, $this->app->make(ExtensionRegistration::class)))
-        ->toThrow(InvalidArgumentException::class, 'more than once');
+        ->toThrow(InvalidArgumentException::class, '重复注册了字段');
 });
 
 test('fields of a provider that failed to boot are not active', function (): void {

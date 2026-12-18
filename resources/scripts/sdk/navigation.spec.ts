@@ -16,9 +16,7 @@ it('encodes parameters and preserves search and history options for core navigat
         replace: true,
         hash: undefined,
     });
-    expect(() => resolvePanelDestination({ to: '/server/$id', params: { id: '' } })).toThrow(
-        'Missing navigation parameter'
-    );
+    expect(() => resolvePanelDestination({ to: '/server/$id', params: { id: '' } })).toThrow('缺少导航参数');
 });
 
 it('resolves declared extension screens before implementations load and rejects unknown IDs', () => {
@@ -41,7 +39,5 @@ it('resolves declared extension screens before implementations load and rejects 
     expect(resolvePanelDestination({ extension: 'probe', screen: 'node', params: { id: '42' } }).pathname).toBe(
         '/panel/nodes/42/probe'
     );
-    expect(() => resolvePanelDestination({ extension: 'probe', screen: 'missing' })).toThrow(
-        'Unknown extension screen'
-    );
+    expect(() => resolvePanelDestination({ extension: 'probe', screen: 'missing' })).toThrow('未知扩展页面');
 });

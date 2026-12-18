@@ -32,7 +32,7 @@ class BackupRemoteUploadController extends Controller
 
         // Get the size query parameter.
         $size = $request->integer('size');
-        throw_if(empty($size), BadRequestHttpException::class, 'A non-empty "size" query parameter must be provided.');
+        throw_if(empty($size), BadRequestHttpException::class, '必须提供非空的 "size" 查询参数。');
 
         $model = Backup::query()->where('uuid', $backup)->firstOrFail();
 
@@ -43,7 +43,7 @@ class BackupRemoteUploadController extends Controller
 
         // Prevent backups that have already been completed from trying to
         // be uploaded again.
-        throw_if(($model->completed_at) !== null, ConflictHttpException::class, 'This backup is already in a completed state.');
+        throw_if(($model->completed_at) !== null, ConflictHttpException::class, '此备份已完成。');
 
         return new JsonResponse($presignBackupUpload->presign($model, $size));
     }

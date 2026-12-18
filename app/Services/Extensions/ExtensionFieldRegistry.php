@@ -26,10 +26,10 @@ final class ExtensionFieldRegistry
      */
     public function register(string $extension, string $model, string $fields, ExtensionRegistration $registration): void
     {
-        throw_unless(in_array($model, ExtensionSettings::SCOPES, true), InvalidArgumentException::class, sprintf('Extension "%s" cannot add fields to %s: only users, servers, nodes, eggs, locations, mounts and database hosts accept them.', $extension, $model));
-        throw_unless(is_subclass_of($fields, Fields::class), InvalidArgumentException::class, sprintf('Extension "%s" registered %s for %s, which does not extend %s.', $extension, $fields, class_basename($model), Fields::class));
-        throw_if(method_exists($fields, 'values') !== method_exists($fields, 'save'), InvalidArgumentException::class, sprintf('%s must implement both values() and save(), or neither to let the panel store its values.', $fields));
-        throw_if(isset($this->fields[$model][$extension]), InvalidArgumentException::class, sprintf('Extension "%s" registered fields for %s more than once.', $extension, class_basename($model)));
+        throw_unless(in_array($model, ExtensionSettings::SCOPES, true), InvalidArgumentException::class, sprintf('扩展 "%s" 无法向 %s 添加字段：仅支持 users、servers、nodes、eggs、locations、mounts 和 database hosts。', $extension, $model));
+        throw_unless(is_subclass_of($fields, Fields::class), InvalidArgumentException::class, sprintf('扩展 "%s" 为 %s 注册了 %s，但该类未继承 %s。', $extension, class_basename($model), $fields, Fields::class));
+        throw_if(method_exists($fields, 'values') !== method_exists($fields, 'save'), InvalidArgumentException::class, sprintf('%s 必须同时实现 values() 和 save()，或两者都不实现，以便面板存储其值。', $fields));
+        throw_if(isset($this->fields[$model][$extension]), InvalidArgumentException::class, sprintf('扩展 "%s" 为 %s 重复注册了字段。', $extension, class_basename($model)));
         $this->assertModelParameters($model, $fields);
 
         $this->fields[$model][$extension] = [
@@ -94,8 +94,8 @@ final class ExtensionFieldRegistry
                 }
 
                 $name = sprintf('%s::%s() parameter $%s', class_basename($fields), $method, $parameter->getName());
-                throw_unless(in_array($type->getName(), [$model, Model::class], true), InvalidArgumentException::class, sprintf('%s would receive an empty %s: only the %s the fields belong to is passed. Use #[CurrentUser] User for the signed-in user.', $name, class_basename($type->getName()), class_basename($model)));
-                throw_if(! in_array($method, ['values', 'save'], true) && ! $type->allowsNull(), InvalidArgumentException::class, sprintf('%s is null while the %s is created: make it nullable, or use #[CurrentUser] User for the signed-in user.', $name, class_basename($model)));
+                throw_unless(in_array($type->getName(), [$model, Model::class], true), InvalidArgumentException::class, sprintf('%s 会收到空的 %s：只会传入字段所属的 %s。登录用户请使用 #[CurrentUser] User。', $name, class_basename($type->getName()), class_basename($model)));
+                throw_if(! in_array($method, ['values', 'save'], true) && ! $type->allowsNull(), InvalidArgumentException::class, sprintf('%s 在创建 %s 时为 null：请将其设为可空，或对登录用户使用 #[CurrentUser] User。', $name, class_basename($model)));
             }
         }
     }

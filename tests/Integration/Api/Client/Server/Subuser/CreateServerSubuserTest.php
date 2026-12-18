@@ -68,7 +68,7 @@ test('error is returned if assigning permissions not assigned to self', function
     $response = $this->actingAs($user)->postJson($this->link($server).'/users', ['email' => $this->faker->email, 'permissions' => [Permissions::UserCreate->value, Permissions::UserUpdate->value]]);
     $response->assertForbidden();
     $response->assertJsonPath('errors.0.code', 'HttpForbiddenException');
-    $response->assertJsonPath('errors.0.detail', 'Cannot assign permissions to a subuser that your account does not actively possess.');
+    $response->assertJsonPath('errors.0.detail', '无法向子用户分配您当前账户不具备的权限。');
 });
 test('subuser with excessively long email cannot be created', function (): void {
     [$user, $server] = $this->generateTestAccount();

@@ -36,7 +36,7 @@ class BackupStatusController extends Controller
         $server = $model->server;
         throw_if($server->node_id !== $node->id, HttpForbiddenException::class, '请求的节点没有访问此服务器的权限。');
 
-        throw_if($model->is_successful, BadRequestHttpException::class, 'Cannot update the status of a backup that is already marked as completed.');
+        throw_if($model->is_successful, BadRequestHttpException::class, '无法更新已标记为完成的备份状态。');
 
         $completeBackup->complete($model, $request->actionInput());
 

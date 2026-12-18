@@ -633,7 +633,7 @@ test('directory installs refuse symbolic links and leave node_modules behind', f
     File::ensureDirectoryExists($source.'/resources/lang');
     symlink(dirname($this->sourceDirectory).'/panel.env', $source.'/resources/lang/en.json');
 
-    expect(fn () => $installer->install($source))->toThrow(InvalidExtensionException::class, 'resources/lang/en.json is a symbolic link');
+    expect(fn () => $installer->install($source))->toThrow(InvalidExtensionException::class, 'resources/lang/en.json 是符号链接');
     expect($this->installDirectory.'/eventful')->not->toBeDirectory();
     expect(glob($this->installDirectory.'/.staging-*'))->toBeEmpty();
     $this->assertDatabaseMissing('extensions', ['identifier' => 'eventful']);

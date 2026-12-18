@@ -287,12 +287,12 @@ describe('form extension registration', () => {
 
         expect(() =>
             registerFormExtension({ extensionId: 'probe', form: 'admin.user', component: OtherFields }, batch)
-        ).toThrow('Duplicate component for the "admin.user" form.');
+        ).toThrow('表单 "admin.user" 重复注册了组件。');
         expect(() =>
             registerFormExtension(
                 { extensionId: 'probe', form: 'admin.users' as 'admin.user', component: OtherFields },
                 batch
             )
-        ).toThrow('Unknown form "admin.users".');
+        ).toThrow('未知表单 "admin.users"。');
     });
 });

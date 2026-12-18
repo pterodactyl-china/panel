@@ -176,7 +176,7 @@ describe('extension failures', () => {
         );
 
         expect(await screen.findByText(label)).toBeInTheDocument();
-        expect(screen.getByText(new RegExp(`^阶段 ${phase}，`))).toBeInTheDocument();
+        expect(screen.getByText(new RegExp(`^阶段 ${phase === 'boot' ? '启动' : '事件'}，`))).toBeInTheDocument();
     });
 });
 

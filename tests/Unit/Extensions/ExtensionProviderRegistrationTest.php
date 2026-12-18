@@ -32,7 +32,7 @@ test('laravel registers an extension provider by class the way it registers any 
 });
 
 test('a provider no installed extension declares cannot be constructed without its manifest', function (): void {
-    expect(fn () => new UndeclaredProvider($this->app))->toThrow(InvalidExtensionException::class, 'No installed extension declares '.UndeclaredProvider::class.' as its provider.');
+    expect(fn () => new UndeclaredProvider($this->app))->toThrow(InvalidExtensionException::class, '没有任何已安装的扩展将 '.UndeclaredProvider::class.' 声明为其 Provider。');
 });
 
 final class StandaloneProvider extends ExtensionProvider

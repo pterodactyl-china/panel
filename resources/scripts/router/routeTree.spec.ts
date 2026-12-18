@@ -40,10 +40,10 @@ it(
 
         expect(registry.getLoadableExtensions()?.map((entry) => entry.id)).toEqual(['healthy']);
         expect(registry.getExtensionStates().find((state) => state.id === 'collides')?.error).toContain(
-            'collides with core in server'
+            '与 server 中的核心路由冲突'
         );
         expect(registry.getExtensionStates().find((state) => state.id === 'collides-admin')?.error).toContain(
-            'collides with core in admin'
+            '与 admin 中的核心路由冲突'
         );
         expect(() =>
             createRouter({ routeTree, context: { queryClient: new QueryClient() }, history: createMemoryHistory() })

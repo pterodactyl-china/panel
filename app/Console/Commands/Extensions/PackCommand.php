@@ -65,13 +65,13 @@ class PackCommand extends Command
                         }
 
                         $relative = $directory.'/'.$file->getRelativePathname();
-                        throw_unless($zip->addFile($file->getPathname(), $relative), InvalidExtensionException::class, "Unable to add {$relative} to archive.");
+                        throw_unless($zip->addFile($file->getPathname(), $relative), InvalidExtensionException::class, "无法将 {$relative} 添加到归档。");
                     }
                 }
 
                 $icon = $manifest->iconFile();
                 if ($icon !== null && is_file($manifest->path($icon)) && $zip->locateName($icon) === false) {
-                    throw_unless($zip->addFile($manifest->path($icon), $icon), InvalidExtensionException::class, "Unable to add {$icon} to archive.");
+                    throw_unless($zip->addFile($manifest->path($icon), $icon), InvalidExtensionException::class, "无法将 {$icon} 添加到归档。");
                 }
 
                 throw_unless($zip->close(), InvalidExtensionException::class, '无法完成归档。');

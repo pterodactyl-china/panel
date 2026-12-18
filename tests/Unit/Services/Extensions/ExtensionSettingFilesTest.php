@@ -46,15 +46,15 @@ test('rejects uploads whose content is not an allowed type', function (string $b
         ->toThrow(ValidationException::class, $message);
     expect(Storage::disk('local')->allFiles())->toBe([]);
 })->with([
-    'script named like an image' => ['<?php echo 1;', ExtensionSettingFiles::IMAGES, 'Unsupported file type'],
-    'html' => ['<html><script>alert(1)</script></html>', ExtensionSettingFiles::IMAGES, 'Unsupported file type'],
-    'svg when not listed' => [SVG, ExtensionSettingFiles::IMAGES, 'Unsupported file type'],
-    'type outside the allow-list' => [fn (): string => base64_decode(PNG, true), ['image/jpeg'], 'Unsupported file type'],
+    'script named like an image' => ['<?php echo 1;', ExtensionSettingFiles::IMAGES, '不支持的文件类型'],
+    'html' => ['<html><script>alert(1)</script></html>', ExtensionSettingFiles::IMAGES, '不支持的文件类型'],
+    'svg when not listed' => [SVG, ExtensionSettingFiles::IMAGES, '不支持的文件类型'],
+    'type outside the allow-list' => [fn (): string => base64_decode(PNG, true), ['image/jpeg'], '不支持的文件类型'],
     'truncated image' => ["\x89PNG\r\n\x1a\nnot really", ExtensionSettingFiles::IMAGES, '图片已损坏或无法读取'],
     'svg with script' => ['<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', ['image/svg+xml'], '包含活动内容或外部内容'],
     'svg with handler' => ['<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>', ['image/svg+xml'], '包含活动内容或外部内容'],
     'svg with script link' => ['<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><rect/></a></svg>', ['image/svg+xml'], '包含活动内容或外部内容'],
-    'svg with doctype entity' => ['<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg>&x;</svg>', ['image/svg+xml'], 'Unsupported file type'],
+    'svg with doctype entity' => ['<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg>&x;</svg>', ['image/svg+xml'], '不支持的文件类型'],
     'malformed svg' => ['<svg xmlns="http://www.w3.org/2000/svg"><g></svg>', ['image/svg+xml'], '不是有效的 XML'],
     'empty' => ['', ExtensionSettingFiles::IMAGES, '上传的文件为空或无法读取'],
 ]);

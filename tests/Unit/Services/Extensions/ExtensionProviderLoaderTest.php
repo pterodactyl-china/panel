@@ -61,7 +61,7 @@ test('a bundled autoloader that shares its Composer suffix with a loaded one fai
     $validator = new ExtensionManifestValidator;
     $manifests = collect(['first' => $validator->fromDirectory($directory.'/first'), 'second' => $validator->fromDirectory($directory.'/second')]);
     $repository = Mockery::mock(ExtensionRepository::class);
-    $repository->shouldReceive('recordFailure')->once()->with('second', Mockery::on(fn (string $reason): bool => str_contains($reason, 'ComposerAutoloaderInit'.$suffix.', which another package already loaded')), Mockery::type(Throwable::class), 'register');
+    $repository->shouldReceive('recordFailure')->once()->with('second', Mockery::on(fn (string $reason): bool => str_contains($reason, 'ComposerAutoloaderInit'.$suffix.' 已被其他包加载')), Mockery::type(Throwable::class), 'register');
     $repository->shouldReceive('clearErrors')->once()->with(['first']);
     try {
         (new ExtensionProviderLoader($this->app, $repository))->registerProviders($manifests);

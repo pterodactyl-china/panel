@@ -98,7 +98,7 @@ test('a token without an expiry is refused', function (): void {
 
 test('a signed token for another purpose is refused', function (): void {
     $this->downloader->verifiedUrl(signed($this->keypair, $this->base, ['url' => $this->base, 'aud' => 'something-else']));
-})->throws(InvalidExtensionException::class, 'not an extension install URL');
+})->throws(InvalidExtensionException::class, '此签名链接不是扩展安装链接');
 
 test('a token without a source claim is refused', function (): void {
     $this->downloader->verifiedUrl(signed($this->keypair, $this->base));

@@ -47,11 +47,11 @@ class ExtensionSettings
         private readonly bool $fields = false,
     ) {
         if ($subject instanceof Model) {
-            throw_unless(in_array($subject::class, self::SCOPES, true), InvalidArgumentException::class, sprintf('Extension settings cannot be scoped to %s.', $subject::class));
-            throw_unless($subject->exists, InvalidArgumentException::class, 'Scoped settings require a persisted model.');
+            throw_unless(in_array($subject::class, self::SCOPES, true), InvalidArgumentException::class, sprintf('扩展设置不能限定到 %s。', $subject::class));
+            throw_unless($subject->exists, InvalidArgumentException::class, '限定范围内的设置需要已持久化的模型。');
         }
 
-        throw_if($fields && ! $subject instanceof Model, InvalidArgumentException::class, 'Field values belong to a model.');
+        throw_if($fields && ! $subject instanceof Model, InvalidArgumentException::class, '字段值必须属于某个模型。');
     }
 
     /** @param list<self> $settings */
