@@ -3,6 +3,25 @@ This file is a running track of new features and fixes to each version of the pa
 
 This project follows [Semantic Versioning](http://semver.org) guidelines.
 
+## v2.0.0.2
+
+### 新增
+
+- 预设目录切换为本地化源 `eggs.pterodactyl.top`，可从该目录浏览并导入服务器预设。
+- 预设导入新增下载源选择：支持「自动选择」「GitHub 直连」及多个 GitHub 镜像源，并记住上次选择；界面补充第三方镜像免责提示。
+
+### 修复
+
+- 补全扩展兼容性、构建校验、运行时、字段、head 标签、脚手架与命令行等剩余错误提示的汉化。
+- 补全备份、子用户、控制台、文件管理器、编辑器搜索、扩展加载与错误阶段等界面中的英文文案；备份操作 `Lock / Unlock` 改为「锁定 / 解锁」。
+- 统一运行时与 Docker 默认时区为 `Asia/Shanghai`，覆盖数据库连接、Redis 服务、Docker 冒烟测试与安装检查。
+- 修复安装检查工作流在 Debian 12 上因 `packages.redis.io` 返回 403 失败的问题，并为外部密钥与 Composer 下载增加重试，降低网络抖动导致的偶发失败。
+- 合并上游 `2.0-develop` 更新，包含依赖安全修复（如 `symfony/http-foundation` 7.4.27，CVE-2026-149603）。
+
+### 文档
+
+- 汉化 `.github/docker/README.md` Docker 镜像说明文档。
+
 ## v2.0.0.1
 
 ### 修复
