@@ -67,9 +67,11 @@ final readonly class EggCatalogEntry
             throw new HttpException(502, '该预设的下载地址无效。', $invalidArgumentException);
         }
 
+        $path = $uri->getPath();
         throw_if($uri->getScheme() !== 'https' || $uri->getHost() !== 'raw.githubusercontent.com'
-            || ! str_starts_with($uri->getPath(), '/pterodactyl/') || $uri->getUserInfo() !== ''
-            || $uri->getPort() !== null || $uri->getQuery() !== '' || $uri->getFragment() !== '', HttpException::class, 502, '该预设没有官方 Pterodactyl 下载地址。');
+            || (! str_starts_with($path, '/pterodactyl/') && ! str_starts_with($path, '/pterodactyl-china/'))
+            || $uri->getUserInfo() !== ''
+            || $uri->getPort() !== null || $uri->getQuery() !== '' || $uri->getFragment() !== '', HttpException::class, 502, '该预设没有 Pterodactyl 或翼龙中国镜像的下载地址。');
 
         return $uri->__toString();
     }
@@ -82,7 +84,7 @@ final readonly class EggCatalogEntry
             'name' => $this->name,
             'description' => $this->description,
             'category' => $this->category,
-            'source_url' => 'https://eggs.pterodactyl.io/egg/'.rawurlencode($this->id),
+            'source_url' => 'https://eggs.pterodactyl.top/egg/'.rawurlencode($this->id),
         ];
     }
 }

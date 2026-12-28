@@ -17,7 +17,7 @@ use Pterodactyl\Http\Requests\Api\Admin\Eggs\GetEggsRequest;
 use Pterodactyl\Services\Eggs\EggCatalogService;
 
 #[Group('Admin API', 'Root administrator endpoints for managing panel configuration and resources.')]
-#[Subgroup('Egg Catalog', 'Browse and import eggs from eggs.pterodactyl.io.')]
+#[Subgroup('Egg Catalog', 'Browse and import eggs from eggs.pterodactyl.top.')]
 class EggCatalogController extends AdminApiController
 {
     private const array CATALOG_EXAMPLE = [
@@ -26,11 +26,11 @@ class EggCatalogController extends AdminApiController
             'name' => 'Paper',
             'description' => 'High performance Minecraft server.',
             'category' => 'games',
-            'source_url' => 'https://eggs.pterodactyl.io/egg/games-minecraft-paper',
+            'source_url' => 'https://eggs.pterodactyl.top/egg/games-minecraft-paper',
         ]],
     ];
 
-    #[Endpoint('List egg catalog', 'Returns the cached Pterodactyl egg catalog for searching and filtering. The index is cached for one hour.')]
+    #[Endpoint('List egg catalog', 'Returns the cached localized egg catalog for searching and filtering. The index is cached for one hour.')]
     #[ScribeResponse(self::CATALOG_EXAMPLE, description: 'Catalog entries returned.')]
     #[ScribeResponse(status: 502, description: 'The upstream catalog is unavailable or invalid.')]
     #[ResponseField('data', 'object[]', 'The available catalog entries.', required: true)]
@@ -38,7 +38,7 @@ class EggCatalogController extends AdminApiController
     #[ResponseField('data.name', 'string', 'The egg name.', required: true)]
     #[ResponseField('data.description', 'string', 'The egg description, or an empty string.', required: true)]
     #[ResponseField('data.category', 'string', 'The catalog category, or an empty string.', required: true)]
-    #[ResponseField('data.source_url', 'string', 'The egg page on eggs.pterodactyl.io.', required: true)]
+    #[ResponseField('data.source_url', 'string', 'The egg page on eggs.pterodactyl.top.', required: true)]
     public function index(GetEggsRequest $request, EggCatalogService $catalog): JsonResponse
     {
         return new JsonResponse([

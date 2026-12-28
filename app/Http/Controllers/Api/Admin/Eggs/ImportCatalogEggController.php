@@ -19,10 +19,10 @@ use Pterodactyl\Http\Resources\Api\Admin\EggResource;
 use Pterodactyl\Models\Egg;
 
 #[Group('Admin API', 'Root administrator endpoints for managing panel configuration and resources.')]
-#[Subgroup('Egg Catalog', 'Browse and import eggs from eggs.pterodactyl.io.')]
+#[Subgroup('Egg Catalog', 'Browse and import eggs from eggs.pterodactyl.top.')]
 class ImportCatalogEggController extends AdminApiController
 {
-    #[Endpoint('Import catalog egg', 'Downloads the selected entry from the Pterodactyl catalog and imports its egg definition and variables.')]
+    #[Endpoint('Import catalog egg', 'Downloads the selected entry from the localized egg catalog and imports its egg definition and variables.')]
     #[ResponseFromResource(EggResource::class, Egg::class, status: 201, description: 'Egg imported.', resourceKey: 'egg', meta: ['resource' => 'https://panel.example.com/api/admin/eggs/1'])]
     #[ScribeResponse(status: 404, description: 'The selected catalog entry does not exist.')]
     #[ScribeResponse(status: 502, description: 'The upstream catalog or egg definition could not be loaded.')]

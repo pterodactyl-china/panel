@@ -19,7 +19,7 @@ beforeEach(function (): void {
 });
 
 /** @return array{id: string, name: string, description: string, category: string, downloadUrl: string} */
-function catalogEntry(string $url = 'https://raw.githubusercontent.com/pterodactyl/game-eggs/main/paper.json'): array
+function catalogEntry(string $url = 'https://raw.githubusercontent.com/pterodactyl-china/game-eggs/main/paper.json'): array
 {
     return [
         'id' => 'games-paper',
@@ -41,7 +41,7 @@ test('lists the official catalog and caches it until refreshed', function (): vo
             'name' => 'Paper',
             'description' => 'A Minecraft server',
             'category' => 'games',
-            'source_url' => 'https://eggs.pterodactyl.io/egg/games-paper',
+            'source_url' => 'https://eggs.pterodactyl.top/egg/games-paper',
         ]],
     ]);
     $this->getJson(route('api.admin.eggs.catalog'))->assertOk()->assertJsonCount(1, 'data');
@@ -90,7 +90,7 @@ test('rejects non official catalog downloads with 502', function (string $url): 
 
     $this->postJson(route('api.admin.eggs.catalog.import'), ['catalog_id' => 'games-paper'])
         ->assertStatus(502)
-        ->assertJsonPath('errors.0.detail', '该预设没有官方 Pterodactyl 下载地址。');
+        ->assertJsonPath('errors.0.detail', '该预设没有 Pterodactyl 或翼龙中国镜像的下载地址。');
 
     Http::assertSentCount(1);
 })->with([
@@ -100,11 +100,22 @@ test('rejects non official catalog downloads with 502', function (string $url): 
     'credentials' => 'https://user:password@raw.githubusercontent.com/pterodactyl/game-eggs/main/egg.json',
 ]);
 
-test('encodes spaces in official download paths', function (): void {
+test('still accepts upstream pterodactyl download urls', function (): void {
+    $source = Egg::query()->where('name', 'Bungeecord')->firstOrFail();
+    $url = 'https://raw.githubusercontent.com/pterodactyl/game-eggs/main/paper.json';
+    Http::fake([
+        EggCatalogService::INDEX_URL => Http::response([catalogEntry($url)]),
+        $url => Http::response(app(ExportsEggs::class)->export($source)),
+    ]);
+
+    $this->postJson(route('api.admin.eggs.catalog.import'), ['catalog_id' => 'games-paper'])->assertCreated();
+});
+
+test('encodes spaces in catalog download paths', function (): void {
     $source = Egg::query()->where('name', 'Bungeecord')->firstOrFail();
     Http::fake([
-        EggCatalogService::INDEX_URL => Http::response([catalogEntry('https://raw.githubusercontent.com/pterodactyl/game-eggs/main/My Game/egg.json')]),
-        'https://raw.githubusercontent.com/pterodactyl/game-eggs/main/My%20Game/egg.json' => Http::response(app(ExportsEggs::class)->export($source)),
+        EggCatalogService::INDEX_URL => Http::response([catalogEntry('https://raw.githubusercontent.com/pterodactyl-china/game-eggs/main/My Game/egg.json')]),
+        'https://raw.githubusercontent.com/pterodactyl-china/game-eggs/main/My%20Game/egg.json' => Http::response(app(ExportsEggs::class)->export($source)),
     ]);
 
     $this->postJson(route('api.admin.eggs.catalog.import'), ['catalog_id' => 'games-paper'])->assertCreated();

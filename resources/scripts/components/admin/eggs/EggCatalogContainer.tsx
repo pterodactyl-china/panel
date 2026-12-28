@@ -104,7 +104,7 @@ export default function EggCatalogContainer() {
                             <Egg />
                         </EmptyMedia>
                         <EmptyTitle>预设目录为空</EmptyTitle>
-                        <EmptyDescription>刷新目录以从 eggs.pterodactyl.io 下载最新的预设。</EmptyDescription>
+                        <EmptyDescription>刷新目录以从 eggs.pterodactyl.top 下载最新的预设。</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                         <NewButton
@@ -176,7 +176,7 @@ export default function EggCatalogContainer() {
         <AdminContentBlock
             title='管理 · 预设目录'
             heading='预设目录'
-            description='从 eggs.pterodactyl.io 查找并导入服务器模板。'
+            description='从 eggs.pterodactyl.top 查找并导入服务器模板。'
         >
             <div className='mb-6 flex flex-wrap items-center justify-between gap-3'>
                 <Link

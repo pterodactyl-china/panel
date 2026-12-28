@@ -3682,7 +3682,7 @@ export type AdminListEggCatalogResponseBody = {
          */
         category: string;
         /**
-         * The egg page on eggs.pterodactyl.io.
+         * The egg page on eggs.pterodactyl.top.
          */
         source_url: string;
     }>;

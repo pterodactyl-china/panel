@@ -12,9 +12,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class EggCatalogService
 {
-    public const string INDEX_URL = 'https://eggs.pterodactyl.io/api/eggs.json';
+    public const string INDEX_URL = 'https://eggs.pterodactyl.top/api/eggs.json';
 
-    private const string CACHE_KEY = 'egg_catalog:pterodactyl:v1';
+    private const string CACHE_KEY = 'egg_catalog:pterodactyl-china:v1';
 
     /** @return list<EggCatalogEntry> */
     public function all(): array

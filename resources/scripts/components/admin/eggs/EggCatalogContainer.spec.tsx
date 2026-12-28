@@ -25,7 +25,7 @@ const paper: EggCatalogEntry = {
     name: 'Paper',
     description: 'A Minecraft server',
     category: 'games',
-    source_url: 'https://eggs.pterodactyl.io/egg/games-paper',
+    source_url: 'https://eggs.pterodactyl.top/egg/games-paper',
 };
 const originalAdapter = http.defaults.adapter;
 const request = vi.fn<(config: InternalAxiosRequestConfig) => Promise<AxiosResponse<unknown>>>();
