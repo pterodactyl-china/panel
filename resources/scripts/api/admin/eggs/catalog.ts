@@ -21,8 +21,11 @@ export const adminEggCatalogQueryOptions = () => ({
 
 export const useAdminEggCatalog = () => useQuery(adminEggCatalogQueryOptions());
 
-export const importAdminCatalogEggInput = (catalogId: string): Options<AdminImportCatalogEggData> => ({
-    body: { catalog_id: catalogId },
+export const importAdminCatalogEggInput = (
+    catalogId: string,
+    mirror = 'direct'
+): Options<AdminImportCatalogEggData> => ({
+    body: { catalog_id: catalogId, mirror },
 });
 
 export const useImportAdminCatalogEgg = () => {

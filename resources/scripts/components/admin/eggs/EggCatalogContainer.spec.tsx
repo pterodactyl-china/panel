@@ -118,7 +118,7 @@ describe('egg catalog', () => {
         await user.click(submit);
         await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
         expect(request.mock.calls[1]![0].url).toBe('/api/admin/eggs/catalog/import');
-        expect(request.mock.calls[1]![0].data).toBe('{"catalog_id":"games-paper"}');
+        expect(request.mock.calls[1]![0].data).toBe('{"catalog_id":"games-paper","mirror":"auto"}');
         expect(within(dialog).getByRole('button', { name: '取消' })).toBeDisabled();
         await user.keyboard('{Escape}');
         expect(dialog).toBeInTheDocument();
@@ -134,6 +134,29 @@ describe('egg catalog', () => {
         expect(queryClient.getQueryState(adminEggsQueryOptions().queryKey)?.isInvalidated).toBe(true);
         expect(mocks.toastSuccess).toHaveBeenCalledWith('预设已导入', expect.anything());
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('switches the download mirror and sends the chosen source when importing', async () => {
+        request
+            .mockImplementationOnce(async (config) => response(config, { data: [paper] }))
+            .mockImplementation(async (config) =>
+                response(config, { object: 'egg', attributes: { id: 42, name: 'Paper' } })
+            );
+        const { user } = setup();
+
+        await user.click(await screen.findByRole('button', { name: '下载源：自动选择' }));
+        expect(screen.getByText('镜像源属于第三方，中间数据本站不负责，请自行判断是否使用。')).toBeInTheDocument();
+        await user.click(screen.getByRole('option', { name: 'ghfast.top' }));
+        expect(screen.getByRole('button', { name: '下载源：ghfast.top' })).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: '导入' }));
+        const dialog = await screen.findByRole('dialog', { name: '导入 Paper' });
+
+        expect(dialog).toHaveTextContent('下载源：ghfast.top');
+        await user.click(within(dialog).getByRole('button', { name: '导入预设' }));
+
+        await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+        expect(request.mock.calls[1]![0].data).toBe('{"catalog_id":"games-paper","mirror":"ghfast.top"}');
     });
 
     it('recovers from a catalog outage and refreshes the remote index on request', async () => {

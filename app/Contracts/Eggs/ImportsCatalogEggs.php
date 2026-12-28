@@ -8,5 +8,5 @@ use Pterodactyl\Models\Egg;
 
 interface ImportsCatalogEggs
 {
-    public function import(string $id): Egg;
+    public function import(string $id, string $mirror = 'direct'): Egg;
 }

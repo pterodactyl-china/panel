@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pterodactyl\Tests\Pest\Integration\Api\Admin\Eggs\EggCatalogControllerTest;
 
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Pterodactyl\Contracts\Eggs\ExportsEggs;
@@ -70,6 +71,72 @@ test('imports a selected catalog egg with its variables and logs the import', fu
     expect(Egg::query()->count())->toBe($before + 1);
     $this->assertDatabaseHas('activity_logs', ['event' => 'admin:egg.import']);
     Http::assertSentCount(2);
+});
+
+test('downloads a selected catalog egg through the requested mirror', function (): void {
+    $source = Egg::query()->where('name', 'Bungeecord')->firstOrFail();
+    $payload = app(ExportsEggs::class)->export($source);
+    $url = catalogEntry()['downloadUrl'];
+    $mirrored = 'https://ghfast.top/'.$url;
+    Http::fake([
+        EggCatalogService::INDEX_URL => Http::response([catalogEntry()]),
+        $mirrored => Http::response($payload),
+    ]);
+
+    $this->postJson(route('api.admin.eggs.catalog.import'), [
+        'catalog_id' => 'games-paper',
+        'mirror' => 'ghfast.top',
+    ])->assertCreated();
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === $mirrored);
+    Http::assertNotSent(fn (Request $request): bool => $request->url() === $url);
+});
+
+test('auto mirror selection falls back to direct download', function (): void {
+    $source = Egg::query()->where('name', 'Bungeecord')->firstOrFail();
+    $url = catalogEntry()['downloadUrl'];
+    $failedMirrors = [];
+    foreach (array_keys(EggCatalogService::GITHUB_MIRRORS) as $host) {
+        $failedMirrors["https://{$host}/*"] = Http::failedConnection();
+    }
+    Http::fake([
+        EggCatalogService::INDEX_URL => Http::response([catalogEntry()]),
+        $url => Http::response(app(ExportsEggs::class)->export($source)),
+        ...$failedMirrors,
+    ]);
+
+    $this->postJson(route('api.admin.eggs.catalog.import'), [
+        'catalog_id' => 'games-paper',
+        'mirror' => 'auto',
+    ])->assertCreated();
+
+    Http::assertSentCount(2 + count(EggCatalogService::GITHUB_MIRRORS));
+});
+
+test('follows a mirror redirect back to the validated egg url', function (): void {
+    $source = Egg::query()->where('name', 'Bungeecord')->firstOrFail();
+    $payload = app(ExportsEggs::class)->export($source);
+    $url = catalogEntry()['downloadUrl'];
+    $mirrored = 'https://ghfast.top/'.$url;
+    Http::fake([
+        EggCatalogService::INDEX_URL => Http::response([catalogEntry()]),
+        $mirrored => Http::response('', 302, ['Location' => $url]),
+        $url => Http::response($payload),
+    ]);
+
+    $this->postJson(route('api.admin.eggs.catalog.import'), [
+        'catalog_id' => 'games-paper',
+        'mirror' => 'ghfast.top',
+    ])->assertCreated();
+});
+
+test('rejects unknown download mirrors with 422 before contacting the catalog', function (): void {
+    $this->postJson(route('api.admin.eggs.catalog.import'), [
+        'catalog_id' => 'games-paper',
+        'mirror' => 'https://evil.example',
+    ])->assertUnprocessable()->assertJsonPath('errors.0.meta.source_field', 'mirror');
+
+    Http::assertNothingSent();
 });
 
 test('rejects an unknown catalog id with 404 without fetching an arbitrary URL', function (): void {

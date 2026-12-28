@@ -2306,6 +2306,10 @@ export type AdminImportCatalogEggRequest = {
      * The catalog id. Must not be greater than 255 characters.
      */
     catalog_id: string;
+    /**
+     * GitHub download source: auto, direct, or a configured mirror host.
+     */
+    mirror?: string;
 };
 
 export type AdminCreateEggVariableRequest = {

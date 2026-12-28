@@ -14,7 +14,27 @@ class EggCatalogService
 {
     public const string INDEX_URL = 'https://eggs.pterodactyl.top/api/eggs.json';
 
+    /** Allowed GitHub mirror bases for downloading catalog egg definitions. */
+    public const array GITHUB_MIRRORS = [
+        'ghfast.top' => 'https://ghfast.top',
+        'ghproxy.net' => 'https://ghproxy.net',
+        'gh-proxy.com' => 'https://gh-proxy.com',
+        'github.chenc.dev' => 'https://github.chenc.dev',
+        'fastgit.cc' => 'https://fastgit.cc',
+        'gh.noki.icu' => 'https://gh.noki.icu',
+        'cors.isteed.cc' => 'https://cors.isteed.cc',
+        'gh-proxy.org' => 'https://gh-proxy.org',
+        'githubproxy.gohj99.site' => 'https://githubproxy.gohj99.site',
+        'github.xxlab.tech' => 'https://github.xxlab.tech',
+    ];
+
     private const string CACHE_KEY = 'egg_catalog:pterodactyl-china:v1';
+
+    /** @return list<string> */
+    public static function mirrorChoices(): array
+    {
+        return ['auto', 'direct', ...array_keys(self::GITHUB_MIRRORS)];
+    }
 
     /** @return list<EggCatalogEntry> */
     public function all(): array
@@ -34,9 +54,54 @@ class EggCatalogService
         Cache::forget(self::CACHE_KEY);
     }
 
-    public function download(EggCatalogEntry $entry): string
+    public function download(EggCatalogEntry $entry, string $mirror = 'direct'): string
     {
-        return $this->downloadUrl($entry->downloadUrl());
+        $url = $entry->downloadUrl();
+
+        $isAuto = $mirror === 'auto';
+        foreach ($this->candidateUrls($url, $mirror) as $candidate) {
+            $body = $this->tryDownload($candidate, $url, $isAuto && $candidate !== $url);
+            if ($body !== null) {
+                return $body;
+            }
+        }
+
+        throw new HttpException(502, '无法从 Pterodactyl 预设目录下载，请切换下载源后重试。');
+    }
+
+    /** @return list<string> */
+    private function candidateUrls(string $url, string $mirror): array
+    {
+        if ($mirror === 'auto') {
+            return [
+                ...array_map(static fn (string $base): string => mb_rtrim($base, '/').'/'.$url, array_values(self::GITHUB_MIRRORS)),
+                $url,
+            ];
+        }
+
+        $base = self::GITHUB_MIRRORS[$mirror] ?? null;
+
+        return $base === null ? [$url] : [mb_rtrim($base, '/').'/'.$url];
+    }
+
+    private function tryDownload(string $url, string $originalUrl, bool $isProbe = false): ?string
+    {
+        try {
+            $request = Http::acceptJson()->withoutRedirecting()
+                ->connectTimeout($isProbe ? 1 : 3)
+                ->timeout($isProbe ? 3 : 10);
+
+            $response = $request->get($url);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        // Some proxies redirect back to the validated raw.githubusercontent.com URL.
+        if ($url !== $originalUrl && $response->redirect() && $response->header('Location') === $originalUrl) {
+            return $this->tryDownload($originalUrl, $originalUrl);
+        }
+
+        return $response->successful() ? $response->body() : null;
     }
 
     private function downloadUrl(string $url): string
